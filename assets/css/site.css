@@ -124,7 +124,7 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
 /* Footer: two link columns now that the site is gaming-only */
-.site-footer.tx-footer { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+.site-footer.tx-footer { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
 .site-footer .tx-footer__brand img { width: 56px; height: auto; }
 
 /* 404 */
@@ -146,6 +146,7 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
   .tx-footer__brand { grid-column: 1 / -1; }
   .tx-footer__links { gap: 0; }
   .tx-footer__link { display: inline-flex; align-items: center; min-height: 44px; }
+  .tx-footer__soon { display: inline-flex; align-items: center; min-height: 44px; }
   .tx-footer__base { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .tx-show { padding: 20px; }
   .tx-show__name { font-size: 24px; }
