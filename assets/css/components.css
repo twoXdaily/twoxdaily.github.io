@@ -208,6 +208,7 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-footer__link { font-size: 15px; line-height: 1.5; color: var(--wax-50); text-decoration: none; }
 .tx-footer__link:hover { color: var(--honey-500); text-decoration: underline; }
 .tx-footer__link:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
+.tx-footer__soon { font-size: 15px; line-height: 1.5; color: var(--wax-300); }
 .tx-footer__base {
   grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-5);
   padding-top: var(--space-5); border-top: 2px solid var(--hive-700);
@@ -321,6 +322,7 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-phone .tx-footer__brand { grid-column: 1 / -1; }
 .tx-phone .tx-footer__links { gap: 0; }
 .tx-phone .tx-footer__link { display: inline-flex; align-items: center; min-height: 44px; }
+.tx-phone .tx-footer__soon { display: inline-flex; align-items: center; min-height: 44px; }
 .tx-phone .tx-footer__base { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 
 /* Thumbnail: a 1280×720 YouTube thumbnail in the Hive arcade style. Gameplay in a framed shot on the right, a sticker-style title on the left, Apix peeking up from the bottom-left. Add tx-honeycomb to the root for the ground. --arcade swaps the rounded sticker frame for a square pixel frame. */
