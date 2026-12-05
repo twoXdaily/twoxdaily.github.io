@@ -13,6 +13,11 @@ The twoXdaily website: streams, the episode guide, the FAQ and About. Plain HTML
 | `about.html` | About |
 | `404.html` | Page not found |
 
+## Links
+
+- **Pages are linked without `.html`:** `/streams`, `/episodes`, `/faq`, `/about` and `/` for Home. GitHub Pages serves `streams.html` at `/streams`, and the old `.html` addresses still work. Canonical tags use the short addresses. Because the links start with `/`, open the site through a local server (or twoxdaily.com) to click around, not straight from the files.
+- **Links to other sites** (YouTube, X) open in a new tab: `target="_blank" rel="noopener"`, plus `<span class="sr-only"> (opens in a new tab)</span>` inside the link (or the same words at the end of its `aria-label`) so screen readers say so. The email link opens the mail app as usual.
+
 ## Keeping it current
 
 - **After each saga stream:** in `episodes.html`, add the recap and point the link at the stream's video, then add the next episode as Next up. Only the next episode is listed ahead of time.
