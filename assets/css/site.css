@@ -102,6 +102,9 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
 .home-hero { padding: 120px 0 var(--space-9); }
 .about-player { flex: none; }
 .about-copy { flex-basis: 480px; }
+/* Why twoXdaily: the copy with the 2X mark beside it (design system Logos group, ink on light). */
+.about-why { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6) var(--space-7); }
+.about-why__mark { flex: none; display: block; height: 140px; width: auto; }
 
 /* Cards used as callouts */
 .card-strong { border-color: var(--stroke-ink); box-shadow: var(--shadow-drop); }
@@ -189,4 +192,5 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
   .card-row { align-items: flex-start; }
   .card-row img { width: 88px; }
   .about-player { flex: 1 1 100%; box-sizing: border-box; }
+  .about-why__mark { height: 88px; }
 }
