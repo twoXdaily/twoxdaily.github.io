@@ -1,0 +1,542 @@
+/* Copied from the twoXdaily Design System's components/bundle.css. Its Google Fonts @import is removed here:
+   the site bundles the same fonts in assets/fonts (see site.css), so visitors' browsers never call Google. */
+
+/* twoXdaily components. Values come from tokens.css; nothing here redeclares a token. */
+
+body { font-family: var(--font-body); color: var(--text-primary); background: var(--surface-page); }
+
+/* Button: honey pill, ink border, hard drop. Hover lifts, press sinks. */
+.tx-btn {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-family: var(--font-body); font-weight: 800; font-size: 16px; line-height: 1.2;
+  padding: 8px 18px; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--text-on-accent);
+  border: 2px solid var(--stroke-ink); box-shadow: var(--shadow-drop-sm);
+  cursor: pointer; text-decoration: none;
+  transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tx-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-drop); }
+.tx-btn:active { transform: translateY(2px); box-shadow: none; background: var(--accent-strong); }
+.tx-btn:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
+
+/* Card: content card with a pixel label, a heading and supporting copy. */
+.tx-card {
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+  background: var(--surface-card); border: 2px solid var(--stroke-subtle);
+  border-radius: var(--radius-md); padding: 20px; color: var(--text-primary);
+}
+.tx-card__label { font-family: var(--font-pixel); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.tx-card__title { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.15; }
+.tx-card__body { font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+
+/* Honeycomb: flat honeycomb line pattern. Default lines are hive-700 on ink; --lit draws honey lines. */
+.tx-honeycomb {
+  background-color: var(--hive-950);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='60'%3E%3Cpath d='M17.32 0L34.64 10L34.64 30L17.32 40L0 30L0 10Z M17.32 40L17.32 60' fill='none' stroke='%232E2A21' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-size: 52px 90px;
+}
+.tx-honeycomb--lit {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='60'%3E%3Cpath d='M17.32 0L34.64 10L34.64 30L17.32 40L0 30L0 10Z M17.32 40L17.32 60' fill='none' stroke='%23FFC20E' stroke-width='1.24'/%3E%3C/svg%3E");
+  background-size: 26px 45px;
+}
+
+/* Sparkle: 8-bit plus built from CSS squares. Set --sparkle-color and --sparkle-size. */
+.tx-sparkle {
+  --sparkle-color: var(--honey-500); --sparkle-size: 12px;
+  display: inline-block; width: var(--sparkle-size); height: var(--sparkle-size); background: var(--sparkle-color);
+  box-shadow: var(--sparkle-size) 0 var(--sparkle-color), calc(var(--sparkle-size) * -1) 0 var(--sparkle-color), 0 var(--sparkle-size) var(--sparkle-color), 0 calc(var(--sparkle-size) * -1) var(--sparkle-color);
+}
+.tx-sparkle--wax { --sparkle-color: var(--wax-50); }
+.tx-sparkle--teal { --sparkle-color: var(--pixel-teal); }
+.tx-sparkle--berry { --sparkle-color: var(--pixel-berry); }
+
+/* HoneyHex: a hex cell filled with real honey; --framed sits it inside an ink hex. */
+.tx-hex {
+  display: inline-block; width: 44px; height: 50px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: url("/_blob/cbd6c85af12241c8140882426b2ba50a") 60% 70% / 300px 150px;
+}
+.tx-hex--framed {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 64px; height: 74px; background: var(--hive-950);
+}
+.tx-hex--framed > .tx-hex { width: 48px; height: 56px; background-position: 10% 20%; }
+
+/* HoneyDrip: real honey running from the top edge of a container. */
+.tx-drip { position: relative; overflow: hidden; }
+.tx-drip__honey { position: absolute; left: 0; top: -30%; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
+
+/* NeonGlow: honey glow on the logo, dark grounds only. */
+.tx-glow { filter: var(--glow-neon); }
+
+/* Badge: pixel-font chip for labels, tiers and status. Caps only. */
+.tx-badge {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font-family: var(--font-pixel); font-weight: 400; font-size: 13px; line-height: 1;
+  letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  padding: 4px 10px; border-radius: var(--radius-xs);
+  background: var(--wax-300); color: var(--hive-950);
+}
+.tx-badge--sm { font-size: 11px; padding: 2px 6px; }
+.tx-badge--lg { font-size: 24px; padding: 6px 14px; border-radius: var(--radius-sm); }
+.tx-badge--xl { font-size: 40px; padding: 8px 18px; border-radius: var(--radius-sm); }
+.tx-badge--wax { background: var(--wax-50); }
+.tx-badge--honey { background: var(--honey-500); }
+.tx-badge--teal { background: var(--pixel-teal); }
+.tx-badge--berry { background: var(--pixel-berry); }
+.tx-badge--ink { background: var(--hive-950); color: var(--honey-500); }
+.tx-badge--glow { box-shadow: var(--shadow-glow); }
+.tx-badge--live { background: var(--hive-950); color: var(--honey-500); }
+.tx-badge--live::before { content: ""; flex: none; width: 0.6em; height: 0.6em; background: var(--danger); animation: tx-live 1s steps(1, end) infinite; }
+@keyframes tx-live { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tx-badge--live::before { animation: none; } }
+
+/* Blink: pixel on/off in 1s steps, for carets and PRESS START. */
+.tx-blink { animation: tx-blink 1s steps(1, end) infinite; }
+@keyframes tx-blink { 50% { opacity: 0; } }
+
+/* LoadingBar: honey cells in a pixel frame. Lit cells show real honey; the rest wait at 15%.
+   On another canvas, point --loadbar-fill at that canvas's copy of honey-fill.png. */
+.tx-loadbar {
+  --loadbar-fill: url("/_blob/cbd6c85af12241c8140882426b2ba50a");
+  display: inline-flex; gap: var(--space-2); padding: var(--space-2);
+  background: var(--hive-900); border: 4px solid var(--wax-300); border-radius: var(--radius-pixel);
+}
+.tx-loadbar__cell {
+  display: block; width: 48px; height: 55px; opacity: 0.15;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--loadbar-fill) 60% 70% / 300px 150px;
+}
+.tx-loadbar__cell--lit { opacity: 1; }
+
+/* PauseMenu: a pixel game menu. The active row gets a blinking honey caret. */
+.tx-menu {
+  display: flex; flex-direction: column; gap: var(--space-5);
+  padding: 28px 36px; box-sizing: border-box;
+  background: var(--hive-900); border: 4px solid var(--wax-300); border-radius: var(--radius-pixel);
+  font-family: var(--font-pixel); font-weight: 400; font-size: 40px; line-height: 1;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300);
+}
+.tx-menu__row { display: flex; align-items: center; gap: var(--space-5); }
+.tx-menu__row::before { content: ""; flex: none; width: 24px; height: 32px; }
+.tx-menu__label { flex-grow: 1; }
+.tx-menu__row--active { color: var(--wax-50); }
+.tx-menu__row--active .tx-menu__value { color: var(--honey-500); }
+.tx-menu__row--active::before {
+  background: var(--honey-500); clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: tx-blink 1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) { .tx-blink, .tx-menu__row--active::before { animation: none; } }
+
+/* Schedule: stream days and times, one row each. Size it with font-size on .tx-schedule; times run at 0.8. */
+.tx-schedule { display: flex; flex-direction: column; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 20px; }
+.tx-schedule__row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4);
+  padding: 0.4em 0; border-top: 2px solid var(--stroke-subtle);
+}
+.tx-schedule__row:first-child { border-top: 0; padding-top: 0; }
+.tx-schedule__row:last-child { padding-bottom: 0; }
+.tx-schedule__day { font-family: var(--font-display); font-weight: 800; line-height: 1.1; color: var(--text-primary); }
+.tx-schedule__time { font-family: var(--font-mono); font-weight: 700; font-size: 0.8em; line-height: 1.1; white-space: nowrap; color: var(--text-primary); }
+.tx-schedule--honey .tx-schedule__time { color: var(--honey-500); }
+
+/* WebcamFrame: a flat honey border with an ink outline. The middle stays empty so the camera shows through. */
+.tx-cam {
+  position: relative; box-sizing: border-box; background: transparent;
+  border: 8px solid var(--honey-500); border-radius: var(--radius-pixel);
+  box-shadow: 0 0 0 4px var(--stroke-ink);
+}
+.tx-cam__plate { position: absolute; left: 24px; bottom: 0; transform: translateY(50%); }
+.tx-cam__perch { position: absolute; right: 24px; bottom: 100%; margin-bottom: -12px; pointer-events: none; }
+.tx-cam__perch img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+/* Alert: a pixel-framed stream alert with real honey dripping from the top. The badge says what happened; Apix's line says who. */
+.tx-alert {
+  position: relative; display: flex; align-items: center; gap: var(--space-6);
+  box-sizing: border-box; padding: 120px 48px 40px 40px; overflow: hidden;
+  background: var(--hive-900); border: 4px solid var(--honey-500); border-radius: var(--radius-pixel);
+  box-shadow: 0 0 0 4px var(--stroke-ink); color: var(--wax-50);
+}
+.tx-alert__drips { position: absolute; left: 0; right: 0; top: -16px; display: flex; pointer-events: none; }
+.tx-alert__drips img { display: block; width: 25%; height: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+.tx-alert__drips img:nth-child(even) { transform: scaleX(-1); }
+.tx-alert__art { position: relative; flex: none; width: 200px; height: 191px; }
+.tx-alert__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tx-alert__art--pixel img { image-rendering: pixelated; }
+.tx-alert__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); flex: 1 1 auto; min-width: 0; }
+.tx-alert__head { display: flex; align-items: center; gap: var(--space-4); }
+.tx-alert__line {
+  margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 48px; line-height: 1.05;
+  letter-spacing: -0.01em; color: var(--wax-50); overflow-wrap: anywhere;
+}
+.tx-alert__name { color: var(--honey-500); }
+.tx-alert__amount { font-family: var(--font-mono); font-weight: 700; font-size: 40px; line-height: 1; color: var(--honey-500); }
+.tx-alert__message {
+  margin: 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--hive-800);
+  font-size: 26px; line-height: 1.35; color: var(--wax-50); overflow-wrap: anywhere;
+}
+
+/* SiteNav: the website's top bar on ink. Logo, page links, one Button. The current page gets a honey underline. Put data-theme="dark" on it. */
+.tx-nav {
+  display: flex; align-items: center; gap: var(--space-7);
+  padding: 14px var(--space-7); background: var(--hive-950);
+  border-bottom: 4px solid var(--honey-500);
+}
+.tx-nav__logo { display: block; flex: none; }
+.tx-nav__logo img { display: block; width: 168px; height: auto; }
+.tx-nav__links { display: flex; align-items: center; gap: var(--space-5); flex-grow: 1; margin: 0; padding: 0; list-style: none; }
+.tx-nav__link {
+  display: inline-block; padding: 6px 0; border-bottom: 4px solid transparent;
+  font-family: var(--font-body); font-weight: 700; font-size: 16px; line-height: 1.2;
+  color: var(--wax-50); text-decoration: none;
+}
+.tx-nav__link:hover { color: var(--honey-500); }
+.tx-nav__link[aria-current="page"] { color: var(--honey-500); border-bottom-color: var(--honey-500); }
+.tx-nav__link:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
+
+/* SiteFooter: link columns on ink, then a base row with the house signature and the plain-language disclaimer. */
+.tx-footer {
+  display: grid; grid-template-columns: 2fr repeat(3, minmax(0, 1fr)); gap: var(--space-6);
+  padding: var(--space-8) var(--space-7) var(--space-6); background: var(--hive-950); color: var(--wax-300);
+}
+.tx-footer__brand { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+.tx-footer__brand img { display: block; width: 56px; height: auto; }
+.tx-footer__tagline { margin: 0; max-width: 32ch; font-size: 15px; line-height: 1.5; color: var(--wax-300); }
+.tx-footer__title { margin: 0 0 var(--space-3); font-family: var(--font-pixel); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); }
+.tx-footer__links { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tx-footer__link { font-size: 15px; line-height: 1.5; color: var(--wax-50); text-decoration: none; }
+.tx-footer__link:hover { color: var(--honey-500); text-decoration: underline; }
+.tx-footer__link:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
+.tx-footer__base {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-5);
+  padding-top: var(--space-5); border-top: 2px solid var(--hive-700);
+}
+.tx-footer__sig { font-family: var(--font-pixel); font-size: 13px; letter-spacing: 0.06em; color: var(--wax-50); }
+.tx-footer__legal { margin: 0; font-size: 13px; line-height: 1.5; color: var(--wax-300); }
+
+/* Step: one numbered step in a walkthrough. The number sits in a honey hex in Space Mono. */
+.tx-steps { margin: 0; padding: 0; list-style: none; }
+.tx-step {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-5);
+  padding: var(--space-5) 0; border-top: 2px solid var(--stroke-subtle);
+}
+.tx-step:first-child { border-top: 0; padding-top: 0; }
+.tx-step__num {
+  display: flex; align-items: center; justify-content: center; width: 64px; height: 74px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--honey-500); color: var(--hive-950);
+  font-family: var(--font-mono); font-weight: 700; font-size: 28px; line-height: 1;
+}
+.tx-step__content { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.tx-step__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.2; color: var(--text-primary); }
+.tx-step__body { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-secondary); }
+
+/* Note: a short callout beside a step or guide. The chip's word carries the meaning: TIP or SAFETY. */
+.tx-note {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: 14px 16px; border: 2px solid var(--stroke-ink); border-radius: var(--radius-sm);
+  background: var(--surface-card); font-size: 15px; line-height: 1.5; color: var(--text-primary);
+}
+.tx-note__label {
+  flex: none; padding: 3px 7px; border-radius: var(--radius-xs);
+  font-family: var(--font-pixel); font-size: 12px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--honey-500); color: var(--hive-950);
+}
+.tx-note--safety { border-color: var(--danger); }
+.tx-note--safety .tx-note__label { background: var(--danger); color: var(--hive-950); }
+
+/* Quiz: a pixel-framed question in the Hive arcade style. Options are real buttons; the chosen one shows CORRECT or TRY AGAIN in words. */
+.tx-quiz {
+  display: flex; flex-direction: column; gap: var(--space-4);
+  padding: 24px 28px; background: var(--hive-900); border: 4px solid var(--wax-300); border-radius: var(--radius-pixel);
+  color: var(--wax-50);
+}
+.tx-quiz__label { font-family: var(--font-pixel); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); }
+.tx-quiz__question { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.25; color: var(--wax-50); }
+.tx-quiz__options { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tx-quiz__option {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%;
+  padding: 12px 16px; background: var(--hive-800); border: 2px solid var(--hive-700); border-radius: var(--radius-pixel);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.4; color: var(--wax-50); text-align: left; cursor: pointer;
+}
+.tx-quiz__option::before { content: ""; flex: none; width: 10px; height: 14px; background: transparent; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tx-quiz__option:hover { border-color: var(--honey-500); }
+.tx-quiz__option:hover::before, .tx-quiz__option.is-correct::before, .tx-quiz__option.is-wrong::before { background: var(--honey-500); }
+.tx-quiz__option:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
+.tx-quiz__option.is-correct { border-color: var(--success); }
+.tx-quiz__option.is-wrong { border-color: var(--danger); }
+.tx-quiz__result { margin: 0; font-family: var(--font-pixel); font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); }
+
+/* Glossary: plain-language terms in cards, two columns. Term in the display face, definition in body type. */
+.tx-glossary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.tx-glossary__item { padding: 16px 20px; background: var(--surface-card); border: 2px solid var(--stroke-subtle); border-radius: var(--radius-md); }
+.tx-glossary__term { font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.2; color: var(--text-primary); }
+.tx-glossary__def { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+
+/* PhoneNav: SiteNav on phones and narrow screens (under 1,200px since Nov 30, 2026; the eight-link bar needs about 1,140px). Logo plus a pixel MENU toggle on ink; the menu opens under the bar, inside the same nav. */
+.tx-nav--phone { display: block; padding: 12px var(--space-4); position: sticky; top: 0; z-index: 20; }
+.tx-nav--phone .tx-nav__logo img { width: 160px; }
+.tx-nav__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.tx-nav__toggle {
+  display: inline-flex; align-items: center; gap: 10px; flex: none;
+  min-height: 44px; padding: 0 14px; box-sizing: border-box;
+  background: transparent; border: 2px solid var(--wax-300); border-radius: var(--radius-pixel);
+  font-family: var(--font-pixel); font-weight: 400; font-size: 16px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--wax-50); cursor: pointer;
+}
+.tx-nav__toggle:hover { border-color: var(--honey-500); }
+.tx-nav__toggle:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
+.tx-nav__toggle[aria-expanded="true"] { color: var(--honey-500); border-color: var(--honey-500); }
+.tx-nav__bars { flex: none; width: 16px; height: 2px; background: currentColor; box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor; }
+.tx-nav__menu {
+  display: flex; flex-direction: column; gap: var(--space-5);
+  margin-top: var(--space-3); padding: var(--space-2) 0 var(--space-3); border-top: 2px solid var(--hive-700);
+}
+.tx-nav__menu-links { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.tx-nav__menu-link {
+  display: flex; align-items: center; min-height: 56px; border-bottom: 2px solid var(--hive-700);
+  font-family: var(--font-body); font-weight: 700; font-size: 22px; line-height: 1.2;
+  color: var(--wax-50); text-decoration: none;
+}
+.tx-nav__menu-link:hover { color: var(--honey-500); }
+.tx-nav__menu-link:focus-visible { outline: 3px solid var(--wax-50); outline-offset: -3px; }
+.tx-nav__menu-link[aria-current="page"] {
+  color: var(--honey-500); text-decoration: underline; text-decoration-color: var(--honey-500);
+  text-decoration-thickness: 4px; text-underline-offset: 8px;
+}
+.tx-nav__menu .tx-btn { align-self: stretch; justify-content: center; }
+
+/* Phone layout: add tx-phone to the page root. Designed at 390px wide, for screens under 720px.
+   In the built site the same rules run inside @media (max-width: 719px) instead. */
+.tx-phone .tx-btn { min-height: 48px; padding: 10px 22px; justify-content: center; box-sizing: border-box; }
+.tx-phone .tx-tap { display: inline-flex; align-items: center; min-height: 44px; }
+.tx-phone .tx-step { grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-4); }
+.tx-phone .tx-step__num { width: 48px; height: 55px; font-size: 22px; }
+.tx-phone .tx-step__title { font-size: 20px; }
+.tx-phone .tx-glossary { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.tx-phone .tx-quiz { padding: 20px; }
+.tx-phone .tx-quiz__question { font-size: 20px; }
+.tx-phone .tx-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); padding: var(--space-7) var(--space-5) var(--space-6); }
+.tx-phone .tx-footer__brand { grid-column: 1 / -1; }
+.tx-phone .tx-footer__links { gap: 0; }
+.tx-phone .tx-footer__link { display: inline-flex; align-items: center; min-height: 44px; }
+.tx-phone .tx-footer__base { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+
+/* Thumbnail: a 1280×720 YouTube thumbnail in the Hive arcade style. Gameplay in a framed shot on the right, a sticker-style title on the left, Apix peeking up from the bottom-left. Add tx-honeycomb to the root for the ground. --arcade swaps the rounded sticker frame for a square pixel frame. */
+.tx-thumb {
+  position: relative; width: 1280px; height: 720px; overflow: hidden; box-sizing: border-box;
+  color: var(--wax-50); font-family: var(--font-body);
+}
+.tx-thumb__glow {
+  position: absolute; left: -330px; top: 270px; width: 900px; height: 900px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,194,14,0.30) 0%, rgba(255,194,14,0) 60%);
+}
+.tx-thumb__shot {
+  position: absolute; left: 488px; top: 40px; width: 752px; height: 616px; overflow: hidden;
+  border-radius: var(--radius-lg); background: var(--hive-800); box-shadow: var(--shadow-sticker);
+}
+.tx-thumb__shot > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tx-thumb__standin {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-3); padding: var(--space-6); text-align: center;
+  font-family: var(--font-pixel); letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300);
+}
+.tx-thumb__standin-title { font-size: 32px; line-height: 1.15; }
+.tx-thumb__standin-note { font-size: 16px; line-height: 1.4; }
+.tx-thumb__tag { position: absolute; left: 512px; top: 592px; z-index: 2; }
+.tx-thumb__drips { position: absolute; left: 0; right: 0; top: -40px; z-index: 2; display: flex; pointer-events: none; }
+.tx-thumb__drips img { display: block; width: 33.334%; height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
+.tx-thumb__drips img:nth-child(even) { transform: scaleX(-1); }
+.tx-thumb__apix { position: absolute; left: 32px; bottom: -36px; z-index: 3; width: 240px; height: 230px; pointer-events: none; }
+.tx-thumb__apix img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tx-thumb__apix--pixel img { image-rendering: pixelated; }
+.tx-thumb__text {
+  position: absolute; left: 56px; top: 214px; z-index: 4; width: 680px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5);
+}
+.tx-thumb__badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.tx-thumb .tx-badge { box-shadow: 0 0 0 4px var(--stroke-ink); }
+.tx-thumb__title {
+  margin: 0; max-width: 680px; font-family: var(--font-display); font-weight: 900; font-size: 120px;
+  line-height: 0.9; letter-spacing: -0.01em; color: var(--wax-50);
+  text-shadow: 4px 0 0 var(--stroke-ink), -4px 0 0 var(--stroke-ink), 0 4px 0 var(--stroke-ink), 0 -4px 0 var(--stroke-ink),
+    3px 3px 0 var(--stroke-ink), -3px 3px 0 var(--stroke-ink), 3px -3px 0 var(--stroke-ink), -3px -3px 0 var(--stroke-ink),
+    10px 10px 0 var(--stroke-ink);
+}
+.tx-thumb__title em { font-style: normal; color: var(--honey-500); }
+.tx-thumb--arcade .tx-thumb__shot { border-radius: var(--radius-pixel); box-shadow: 0 0 0 8px var(--honey-500), 0 0 0 12px var(--stroke-ink); }
+
+/* ShowCard: one weekly show on a Card. A honey Badge with the day and time, the show's name, what it is, then a NOW PLAYING strip on ink.
+   Two side by side make the website's schedule; the strips sit at the bottom so they line up. */
+.tx-show { align-items: stretch; gap: var(--space-4); padding: var(--space-5); border-color: var(--stroke-ink); box-shadow: var(--shadow-drop); }
+.tx-show > .tx-badge { align-self: flex-start; }
+.tx-show__name { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 28px; line-height: 1.05; letter-spacing: -0.01em; color: var(--text-primary); }
+.tx-show__about { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-secondary); }
+.tx-show__now {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: auto;
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  background: var(--hive-950); box-shadow: inset 0 0 0 2px var(--hive-700);
+}
+.tx-show__now-label {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500);
+}
+.tx-show__now-label::before { content: ""; flex: none; width: 8px; height: 10px; background: var(--honey-500); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tx-show__game { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.15; color: var(--wax-50); }
+.tx-show__note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--wax-300); }
+.tx-phone .tx-show { padding: 20px; }
+.tx-phone .tx-show__name { font-size: 24px; }
+.tx-phone .tx-show__game { font-size: 20px; }
+
+/* UpNext: the next streams by date, one row each. A honey date tile, then the show, the episode and the time, then a reminder link.
+   A line under the list gives the viewer's own time. Website only. */
+.tx-upnext { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.tx-upnext__row {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: var(--space-5);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+  background: var(--surface-card); border: 2px solid var(--stroke-subtle); border-radius: var(--radius-md);
+}
+.tx-upnext__date {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 88px; height: 96px; box-sizing: border-box;
+  background: var(--honey-500); color: var(--hive-950);
+  border: 2px solid var(--stroke-ink); border-radius: var(--radius-pixel); box-shadow: var(--shadow-drop-sm);
+}
+.tx-upnext__dow, .tx-upnext__month { font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; }
+.tx-upnext__day { font-family: var(--font-mono); font-weight: 700; font-size: 32px; line-height: 1; }
+.tx-upnext__info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.tx-upnext__show { font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.tx-upnext__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.2; color: var(--text-primary); }
+.tx-upnext__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.tx-upnext__time { font-family: var(--font-mono); font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--text-primary); }
+.tx-upnext__remind {
+  display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
+  font-family: var(--font-body); font-weight: 700; font-size: 16px; line-height: 1.2; color: var(--text-primary);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+.tx-upnext__remind:hover { color: var(--text-primary); text-decoration-color: var(--honey-500); text-decoration-thickness: 4px; }
+.tx-upnext__remind:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
+.tx-upnext__local { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+.tx-upnext__localtime { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+.tx-phone .tx-upnext__row { grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: var(--space-2) var(--space-4); padding: var(--space-4); }
+.tx-phone .tx-upnext__date { width: 72px; height: 80px; gap: 4px; }
+.tx-phone .tx-upnext__day { font-size: 26px; }
+.tx-phone .tx-upnext__title { font-size: 18px; }
+.tx-phone .tx-upnext__remind { grid-column: 2; }
+
+/* ShowCard lineup: what comes after the current game, inside the NOW PLAYING strip. One row per game: a pixel label (NEXT, THEN), the game, and when. */
+.tx-show__lineup {
+  display: flex; flex-direction: column; gap: var(--space-2); align-self: stretch;
+  margin: 6px 0 0; padding: 12px 0 0; list-style: none; border-top: 2px solid var(--hive-700);
+}
+.tx-show__step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-3); align-items: baseline; font-size: 15px; line-height: 1.45; color: var(--wax-300); }
+.tx-show__step-label { font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300); }
+.tx-show__step-game { font-family: var(--font-display); font-weight: 800; color: var(--wax-50); }
+
+/* Season: the week-by-week schedule for a run of streams. An ink header band names the two shows; then one row per week:
+   a pixel week label, that week's Tuesday and its Thursday. Under tx-phone the header hides and each stream shows its show's name. */
+.tx-season { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; background: var(--surface-card); border: 2px solid var(--stroke-ink); border-radius: var(--radius-md); overflow: hidden; }
+.tx-season__head, .tx-season__week { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); padding: var(--space-4) var(--space-5); }
+.tx-season__head { background: var(--hive-950); font-family: var(--font-pixel); font-size: 13px; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); }
+.tx-season__head > span:first-child { color: var(--wax-300); }
+.tx-season__week { align-items: start; border-top: 2px solid var(--stroke-subtle); }
+.tx-season__head + .tx-season__week { border-top: 0; }
+.tx-season__label { padding-top: 2px; font-family: var(--font-pixel); font-size: 13px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.tx-season__stream { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.tx-season__show { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tx-season__date { font-family: var(--font-mono); font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--text-primary); }
+.tx-season__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--text-primary); }
+.tx-season__note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.tx-season__stream--off .tx-season__title { font-weight: 500; color: var(--text-secondary); }
+.tx-phone .tx-season__head { display: none; }
+.tx-phone .tx-season__week { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }
+.tx-phone .tx-season__show { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-family: var(--font-pixel); font-size: 11px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.tx-phone .tx-season__title { font-size: 17px; }
+
+/* Queue: games lined up in order, on an ink strip. Used with Season for the Arcade Night queue: the game being played first, then what's next. */
+.tx-queue { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-5); background: var(--hive-950); border-radius: var(--radius-md); color: var(--wax-50); }
+.tx-queue__label { font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); }
+.tx-queue__list { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.tx-queue__item { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1.2; color: var(--wax-50); }
+.tx-queue__num { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; background: var(--wax-300); color: var(--hive-950); font-family: var(--font-mono); font-weight: 700; font-size: 14px; line-height: 1; }
+.tx-queue__item--now .tx-queue__num { background: var(--honey-500); }
+.tx-queue__note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--wax-300); }
+.tx-phone .tx-queue { padding: var(--space-4); }
+.tx-phone .tx-queue__list { flex-direction: column; gap: var(--space-2); }
+
+/* Faq: questions that open in place to show their answers. Native details and summary, so they work by keyboard and screen reader.
+   The pixel + and - marker is decoration; the answer showing is the real signal. */
+.tx-faq { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; }
+.tx-faq__item { background: var(--surface-card); border: 2px solid var(--stroke-ink); border-radius: var(--radius-md); }
+.tx-faq__item[open] { box-shadow: var(--shadow-drop-sm); }
+.tx-faq__q {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  min-height: 44px; padding: 14px 20px; box-sizing: border-box; cursor: pointer; list-style: none;
+  font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.25; color: var(--text-primary);
+}
+.tx-faq__q::-webkit-details-marker { display: none; }
+.tx-faq__q::after {
+  content: "+"; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; background: var(--honey-500); color: var(--hive-950);
+  font-family: var(--font-pixel); font-size: 24px; line-height: 1;
+}
+.tx-faq__item[open] > .tx-faq__q::after { content: "-"; }
+.tx-faq__q:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; border-radius: var(--radius-md); }
+.tx-faq__a { padding: 0 20px 18px; font-size: 16px; line-height: 1.6; color: var(--text-secondary); }
+.tx-faq__a p { margin: 0; }
+.tx-faq__a p + p { margin-top: var(--space-3); }
+.tx-faq__a a { color: var(--text-primary); font-weight: 700; }
+.tx-phone .tx-faq__q { padding: 12px 16px; font-size: 18px; }
+.tx-phone .tx-faq__a { padding: 0 16px 16px; font-size: 15px; }
+
+/* Episode: one saga episode in the episode guide. A honey tile with the episode number, then the date, the title, the goal and a
+   short recap, then a link to the full stream. An upcoming episode shows its goal and a reminder link instead of a recap. */
+.tx-episodes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; background: var(--surface-card); border: 2px solid var(--stroke-ink); border-radius: var(--radius-md); overflow: hidden; }
+.tx-episode { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: var(--space-5); align-items: start; padding: var(--space-5); border-top: 2px solid var(--stroke-subtle); }
+.tx-episode:first-child { border-top: 0; }
+.tx-episode__num {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 88px; height: 88px; background: var(--honey-500); color: var(--hive-950); box-shadow: inset 0 0 0 2px var(--stroke-ink);
+}
+.tx-episode__ep { font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; }
+.tx-episode__n { font-family: var(--font-mono); font-weight: 700; font-size: 36px; line-height: 1; }
+.tx-episode__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.tx-episode__date { font-family: var(--font-mono); font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--text-secondary); }
+.tx-episode__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.15; color: var(--text-primary); }
+.tx-episode__label { margin-right: 6px; font-family: var(--font-pixel); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.tx-episode__goal { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-primary); }
+.tx-episode__recap { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+.tx-episode__link {
+  align-self: center; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
+  font-weight: 700; font-size: 15px; color: var(--text-primary);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+.tx-episode__link:hover { text-decoration-color: var(--honey-500); text-decoration-thickness: 4px; }
+.tx-episode__link:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
+.tx-phone .tx-episode { grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); }
+.tx-phone .tx-episode__num { width: 64px; height: 64px; gap: 4px; }
+.tx-phone .tx-episode__ep { font-size: 11px; }
+.tx-phone .tx-episode__n { font-size: 26px; }
+.tx-phone .tx-episode__title { font-size: 20px; }
+.tx-phone .tx-episode__link { grid-column: 2; align-self: start; }
+
+/* PlayerCard: the streamer as a player-select card, for the About page. A pixel-framed avatar slot, a honey nameplate and a short
+   stat sheet on ink. Until the pixel avatar is ready, the slot says so in pixel type. */
+.tx-player {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-5);
+  width: 100%; max-width: 360px; box-sizing: border-box; padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--hive-900); border: 4px solid var(--honey-500); border-radius: var(--radius-pixel);
+  box-shadow: 0 0 0 4px var(--stroke-ink); color: var(--wax-50);
+}
+.tx-player__avatar { width: 240px; height: 240px; box-sizing: border-box; background: var(--hive-950); border: 8px solid var(--honey-500); box-shadow: 0 0 0 4px var(--stroke-ink); }
+.tx-player__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.tx-player__slot {
+  display: flex; align-items: center; justify-content: center; height: 100%; padding: var(--space-4); box-sizing: border-box; text-align: center;
+  font-family: var(--font-pixel); font-size: 16px; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300);
+}
+.tx-player__stats { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-4); width: 100%; margin: 0; }
+.tx-player__key { padding-top: 2px; font-family: var(--font-pixel); font-size: 13px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); }
+.tx-player__value { margin: 0; font-size: 15px; line-height: 1.45; color: var(--wax-50); }
+.tx-phone .tx-player { max-width: none; padding: var(--space-5) var(--space-4) var(--space-4); }
+.tx-phone .tx-player__avatar { width: 200px; height: 200px; }

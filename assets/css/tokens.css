@@ -1,0 +1,89 @@
+/* twoXdaily Design System — generated from tokens.json */
+:root, [data-theme="light"] {
+  --honey-50: #fff7db;
+  --honey-100: #ffeba8;
+  --honey-200: #ffe08a;
+  --honey-400: #ffc814;
+  --honey-500: #ffc20e;
+  --honey-600: #e6b012;
+  --honey-700: #b98605;
+  --hive-950: #0e0d0a;
+  --hive-900: #16140f;
+  --hive-800: #221f18;
+  --hive-700: #2e2a21;
+  --hive-500: #5c5648;
+  --wax-300: #c8c6c0;
+  --wax-100: #edebe5;
+  --wax-50: #faf8f2;
+  --white: #ffffff;
+  --pixel-teal: oklch(0.74 0.14 195);
+  --pixel-berry: oklch(0.74 0.14 350);
+  --success: oklch(0.72 0.16 145);
+  --danger: oklch(0.64 0.2 28);
+  --rarity-drone: #c8c6c0;
+  --rarity-worker: oklch(0.74 0.14 195);
+  --rarity-queen: #ffc20e;
+  --royal-jelly: #f4eedf;
+  --surface-page: var(--wax-50);
+  --surface-card: var(--white);
+  --surface-sunken: var(--wax-100);
+  --surface-inverse: var(--hive-900);
+  --text-primary: var(--hive-950);
+  --text-secondary: var(--hive-500);
+  --text-inverse: var(--wax-50);
+  --text-on-accent: var(--hive-950);
+  --accent: var(--honey-500);
+  --accent-strong: var(--honey-600);
+  --accent-soft: var(--honey-100);
+  --stroke-ink: var(--hive-950);
+  --stroke-subtle: var(--wax-300);
+  --shadow-sticker: 0 0 0 4px #0e0d0a, 0 0 0 10px #ffc20e;
+  --shadow-drop: 6px 6px 0 #0e0d0a;
+  --shadow-drop-sm: 3px 3px 0 #0e0d0a;
+  --shadow-glow: 0 0 12px rgba(255,194,14,0.8);
+}
+[data-theme="dark"] {
+  --surface-page: var(--hive-950);
+  --surface-card: var(--hive-900);
+  --surface-sunken: var(--hive-800);
+  --surface-inverse: var(--wax-50);
+  --text-primary: var(--wax-50);
+  --text-secondary: var(--wax-300);
+  --text-inverse: var(--hive-950);
+  --accent-soft: var(--hive-700);
+  --stroke-subtle: var(--hive-700);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --pixel: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius-pixel: 0;
+  --stroke-width: 4px;
+  --halo-width: 6px;
+  --glow-neon: drop-shadow(0 0 6px rgba(255,214,60,0.95)) drop-shadow(0 0 22px rgba(255,180,0,0.75)) drop-shadow(0 0 60px rgba(255,160,0,0.45));
+  --font-display: "Rubik", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-body: "Rubik", system-ui, sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+}
+.hero { font-family: var(--font-display); font-size: 96px; line-height: 0.95; font-weight: 900; letter-spacing: -0.01em; }
+.h1 { font-family: var(--font-display); font-size: 64px; line-height: 0.95; font-weight: 900; letter-spacing: -0.01em; }
+.h2 { font-family: var(--font-display); font-size: 44px; line-height: 0.95; font-weight: 900; letter-spacing: -0.01em; }
+.h3 { font-family: var(--font-display); font-size: 30px; line-height: 1.15; font-weight: 800; }
+.body-lg { font-family: var(--font-body); font-size: 20px; line-height: 1.5; font-weight: 400; }
+.body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; font-weight: 400; }
+.body-sm { font-family: var(--font-body); font-size: 14px; line-height: 1.5; font-weight: 400; }
+.pixel { font-family: var(--font-pixel); font-size: 14px; line-height: 1.15; font-weight: 400; letter-spacing: 0.06em; }
+.data { font-family: var(--font-mono); font-size: 14px; line-height: 1.5; font-weight: 400; }
