@@ -35,6 +35,8 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
   font-weight: 700; border: 2px solid var(--hive-950); border-radius: var(--radius-sm);
 }
 .skip-link:focus { top: 16px; }
+/* Text for screen readers only, like "(opens in a new tab)" on links to other sites. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* ---------- Site nav: SiteNav on wide screens, PhoneNav under 900px ---------- */
 .site-nav .tx-nav__bar { display: contents; }
