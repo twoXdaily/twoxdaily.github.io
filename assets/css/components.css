@@ -108,6 +108,11 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
   background: var(--loadbar-fill) 60% 70% / 300px 150px;
 }
 .tx-loadbar__cell--lit { opacity: 1; }
+/* --hive (Dec 5, 2026): no frame; the cells are the Honeycomb background's own cells, lit with honey. Sized for a .tx-honeycomb
+   at background-size 78px 135px (cells 78 wide, rows 67.5 apart): place the bar absolutely on a cell row (see the LoadingBar notes). */
+.tx-loadbar--hive { display: flex; gap: 0; padding: 0; background: none; border: 0; }
+.tx-loadbar--hive .tx-loadbar__cell { width: 75px; height: 86.5px; margin: 1.75px 1.5px; opacity: 0.12; background-size: 470px 235px; background-position: 92% 38%; }
+.tx-loadbar--hive .tx-loadbar__cell--lit { opacity: 1; }
 
 /* PauseMenu: a pixel game menu. The active row gets a blinking honey caret. */
 .tx-menu {
@@ -150,6 +155,8 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-cam__plate { position: absolute; left: 24px; bottom: 0; transform: translateY(50%); }
 .tx-cam__perch { position: absolute; right: 24px; bottom: 100%; margin-bottom: -12px; pointer-events: none; }
 .tx-cam__perch img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+/* Perch on the nameplate (Dec 5, 2026): put the perch inside .tx-cam__plate, before the name, and add --plate. Apix sits at the start of the plate, tilted -32deg (head up and to the left), over the plate's left end and the frame's corner, clear of the name. Size it inline, like the perch. */
+.tx-cam__perch--plate { right: auto; bottom: auto; left: 0; top: 0; margin: 0; transform-origin: 51% 39%; transform: translate(-68%, -34%) rotate(-32deg); }
 
 /* Alert: a pixel-framed stream alert with real honey dripping from the top. The badge says what happened; Apix's line says who. */
 .tx-alert {
@@ -542,3 +549,20 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-player__value { margin: 0; font-size: 15px; line-height: 1.45; color: var(--wax-50); }
 .tx-phone .tx-player { max-width: none; padding: var(--space-5) var(--space-4) var(--space-4); }
 .tx-phone .tx-player__avatar { width: 200px; height: 200px; }
+
+/* NowPlaying (Dec 5, 2026): the credit for music playing on a stream scene, with a pixel equalizer.
+   Three lines: NOW PLAYING, the track and artist, then the license and where it's from.
+   Size it with font-size on .tx-nowplaying (16px by default, 22px in 1080p stream scenes).
+   Add --honey on dark grounds only: honey bars and label fail contrast on light grounds. */
+.tx-nowplaying { display: inline-flex; align-items: center; gap: 0.8em; font-size: 16px; color: var(--text-primary); }
+.tx-nowplaying__eq { display: flex; align-items: flex-end; gap: 0.2em; height: 1.6em; flex: none; }
+.tx-nowplaying__eq span { width: 0.36em; height: 100%; background: currentColor; transform-origin: bottom; animation: tx-eq 1.2s steps(1, end) infinite; }
+.tx-nowplaying__eq span:nth-child(2) { animation-duration: 0.9s; animation-delay: -0.3s; }
+.tx-nowplaying__eq span:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.7s; }
+@keyframes tx-eq { 0% { transform: scaleY(0.25); } 25% { transform: scaleY(1); } 50% { transform: scaleY(0.5); } 75% { transform: scaleY(0.75); } }
+.tx-nowplaying__text { display: flex; flex-direction: column; gap: 0.25em; line-height: 1.15; }
+.tx-nowplaying__label { font-family: var(--font-pixel); font-size: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.tx-nowplaying__track { font-family: var(--font-body); font-weight: 500; font-size: 1em; color: var(--text-primary); }
+.tx-nowplaying__credit { font-family: var(--font-mono); font-size: 0.75em; color: var(--text-secondary); }
+.tx-nowplaying--honey .tx-nowplaying__eq, .tx-nowplaying--honey .tx-nowplaying__label { color: var(--honey-500); }
+@media (prefers-reduced-motion: reduce) { .tx-nowplaying__eq span { animation: none; transform: scaleY(0.6); } }
