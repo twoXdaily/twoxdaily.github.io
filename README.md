@@ -23,6 +23,7 @@ The twoXdaily website: streams, the episode guide, the FAQ and About. Plain HTML
 - **After each saga stream:** in `episodes.html`, add the recap and point the link at the stream's video, then add the next episode as Next up. Only the next episode is listed ahead of time.
 - **Each week:** in `streams.html`, update the two Up next rows (date, title, badge) to the next Tuesday and Thursday. Rows whose stream has passed hide themselves, so an old date never shows.
 - **Home:** the First stream card on `index.html` becomes a Latest stream card after Dec 8.
+- **Throwback Thursday's first game:** when it's set, put its name on the Thursday card in `streams.html` (now "First game · Coming soon"), the Dec 10 Up next row and week 1 of the season list, and bring back the queue (`tx-queue`) once the order is settled.
 - **When `site.css` or `components.css` changes:** bump the `?v=` on that stylesheet's link in every page, so browsers load the new file right away instead of a cached copy.
 - **When the Discord opens:** in every page's footer, turn `<span class="tx-footer__soon">Discord · coming soon</span>` into a link (`tx-footer__link`, opening in a new tab like YouTube and X).
 
