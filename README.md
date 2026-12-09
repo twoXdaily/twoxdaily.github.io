@@ -22,6 +22,7 @@ The twoXdaily website: streams, the episode guide, the FAQ and About. Plain HTML
 
 - **After each saga stream:** in `episodes.html`, add the recap and point the link at the stream's video, then add the next episode as Next up. Only the next episode is listed ahead of time.
 - **Each week:** in `streams.html`, update the two Up next rows (date, title, badge) to the next Tuesday and Thursday. Rows whose stream has passed hide themselves, so an old date never shows.
+- **Saga names:** each saga row in the This season list (`streams.html`) gets its name (`Ep. N: Name`, like the episode guide, with the show line `The saga · Valheim`) only once it has aired or is next up. Later rows stay `Valheim · Ep. N` until Sarah names them. Streams that have aired grey out on their own: `site.js` adds `tx-season__stream--done` 4 hours after the start.
 - **Home:** after each saga stream, update the Latest stream card on `index.html`: the episode, a one-line recap with the next episode's date, and the link to its video.
 - **Throwback Thursday's game:** Wayward Souls from Dec 10. When it's beaten and the Waggle picks the next game, put the new name on the Thursday card in `streams.html` (Now playing), the Up next row and the season list.
 - **Each stream's reminder link:** once a stream is scheduled in YouTube Studio, point its Get a reminder links at its watch page (it has YouTube's Notify me button): Up next in `streams.html`, plus Home's stream card and the episode guide for saga episodes. After the stream, the same link plays the replay.

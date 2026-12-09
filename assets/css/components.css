@@ -458,6 +458,10 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-season__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--text-primary); }
 .tx-season__note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
 .tx-season__stream--off .tx-season__title { font-weight: 500; color: var(--text-secondary); }
+/* Streamed (Sarah, Dec 8, 2026): a stream that has aired greys out; the website adds the class 4 hours after the start.
+   " · Streamed" after the date carries the meaning, not the gray. */
+.tx-season__stream--done { opacity: 0.55; filter: grayscale(1); }
+.tx-season__stream--done .tx-season__date::after { content: " \00B7  Streamed"; font-weight: 400; }
 .tx-phone .tx-season__head { display: none; }
 .tx-phone .tx-season__week { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }
 .tx-phone .tx-season__show { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-family: var(--font-pixel); font-size: 11px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
@@ -566,3 +570,46 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-nowplaying__credit { font-family: var(--font-mono); font-size: 0.75em; color: var(--text-secondary); }
 .tx-nowplaying--honey .tx-nowplaying__eq, .tx-nowplaying--honey .tx-nowplaying__label { color: var(--honey-500); }
 @media (prefers-reduced-motion: reduce) { .tx-nowplaying__eq span { animation: none; transform: scaleY(0.6); } }
+
+/* Waggle (Sarah, Dec 5, 2026): the Throwback Thursday game picker, until the hive is big enough for the bracket.
+   One game per honeycomb cell. A light hops from cell to cell, slows down and lands; the landed cell waggles,
+   fills with honey and gets its number. It picks 2, then chat picks one. A script places the cells absolutely
+   (left, top, width, height): pointy-top hexes, height = width x 1.1547, rows 0.75 x height apart, every other
+   row shifted half a cell, each cell drawn at 94% of its slot so the comb's walls show between them.
+   On another canvas, point --waggle-fill at that canvas's copy of honey-fill.png, like --loadbar-fill. */
+.tx-waggle { position: relative; --waggle-fill: url("/_blob/cbd6c85af12241c8140882426b2ba50a"); }
+.tx-waggle__cell {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3em;
+  padding: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--hive-800); color: var(--wax-50);
+  font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.08; text-align: center;
+}
+.tx-waggle__cell::before { content: ""; position: absolute; inset: 0; background: var(--waggle-fill) 60% 70% / 300% 150%; opacity: 0.12; }
+.tx-waggle__name, .tx-waggle__num { position: relative; }
+.tx-waggle__name { max-width: 74%; }
+.tx-waggle__num {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; padding: 0.12em 0.3em;
+  background: var(--hive-950); color: var(--honey-500); font-family: var(--font-mono); font-weight: 700; font-size: 0.9em; line-height: 1;
+}
+.tx-waggle__cell--hop::before, .tx-waggle__cell--picked::before { opacity: 1; }
+.tx-waggle__cell--hop, .tx-waggle__cell--picked { color: var(--hive-950); }
+.tx-waggle__cell--waggle { animation: tx-waggle 0.6s steps(1, end); }
+@keyframes tx-waggle { 0% { transform: rotate(-6deg); } 25% { transform: rotate(6deg); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } 100% { transform: none; } }
+.tx-waggle--done .tx-waggle__cell:not(.tx-waggle__cell--picked) { opacity: 0.4; }
+.tx-waggle__cell--passed::before { opacity: 0.12; }
+.tx-waggle__cell--passed { color: var(--wax-50); }
+/* WagglePick: one picked game, numbered, for the vote. --won glows; --passed steps back. */
+.tx-waggle-pick {
+  display: flex; align-items: center; gap: var(--space-5); padding: 14px 24px 14px 14px;
+  background: var(--hive-900); border: 4px solid var(--honey-500); border-radius: var(--radius-pixel);
+  box-shadow: 0 0 0 4px var(--stroke-ink); color: var(--wax-50);
+}
+.tx-waggle-pick__num {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 74px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--honey-500); color: var(--hive-950); font-family: var(--font-mono); font-weight: 700; font-size: 32px; line-height: 1;
+}
+.tx-waggle-pick__name { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 44px; line-height: 1.02; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.tx-waggle-pick--won { box-shadow: 0 0 0 4px var(--stroke-ink), var(--shadow-glow); }
+.tx-waggle-pick--passed { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) { .tx-waggle__cell--waggle { animation: none; } }
