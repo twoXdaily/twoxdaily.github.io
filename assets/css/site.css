@@ -38,12 +38,12 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
 /* Text for screen readers only, like "(opens in a new tab)" on links to other sites. */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-/* ---------- Site nav: SiteNav on wide screens, PhoneNav under 900px ---------- */
+/* ---------- Site nav: SiteNav on wide screens, PhoneNav under 1,000px (900px until Dec 12, 2026, when the bar went from four links to five) ---------- */
 .site-nav .tx-nav__bar { display: contents; }
 .site-nav .tx-nav__toggle { display: none; }
 .site-nav .site-nav__links { flex-grow: 1; }
 
-@media (max-width: 899px) {
+@media (max-width: 999px) {
   .site-nav { display: block; padding: 12px var(--space-4); position: sticky; top: 0; z-index: 20; }
   .site-nav .tx-nav__bar { display: flex; }
   .site-nav .tx-nav__logo img { width: 160px; }
@@ -58,9 +58,16 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
   .site-nav .tx-nav__link[aria-current="page"] { border-bottom: 4px solid var(--honey-500); }
   .site-nav .site-nav__menu .tx-btn { justify-content: center; min-height: 48px; box-sizing: border-box; }
 }
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
   .site-nav .site-nav__menu { display: flex; align-items: center; gap: var(--space-7); flex-grow: 1; }
 }
+
+/* ---------- The Waggle page (Dec 12, 2026): the design system's Waggle comb, unlit, laid out by site.js to fit the page.
+   Flat honey, not the honey photo, until the honey art rights are confirmed (same as the OBS scene). ---------- */
+.site-comb { position: relative; margin: 0; padding: 0; list-style: none; --waggle-fill: linear-gradient(var(--honey-500), var(--honey-500)); }
+.site-comb .tx-waggle__cell { color: var(--wax-50); }
+.site-comb__count { margin: 0; font-family: var(--font-pixel); font-size: 16px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300); text-align: center; }
+.site-comb-section .h-section { color: var(--wax-50); }
 
 /* ---------- Layout ---------- */
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-7); box-sizing: content-box; }
