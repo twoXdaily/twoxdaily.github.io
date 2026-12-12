@@ -1,0 +1,17 @@
+/* OBS Browser Source basics for the twoXdaily scenes hosted on the website (Dec 12, 2026): a fixed 1920x1080 page,
+   no scrollbars, and the brand fonts from the site's own copies. Same rules as the OBS scene pack's css/obs.css and css/fonts.css. */
+@font-face { font-family: "Rubik"; font-weight: 400; font-style: normal; font-display: block; src: url("../assets/fonts/rubik-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 500; font-style: normal; font-display: block; src: url("../assets/fonts/rubik-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 700; font-style: normal; font-display: block; src: url("../assets/fonts/rubik-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 800; font-style: normal; font-display: block; src: url("../assets/fonts/rubik-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 900; font-style: normal; font-display: block; src: url("../assets/fonts/rubik-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Silkscreen"; font-weight: 400; font-style: normal; font-display: block; src: url("../assets/fonts/silkscreen-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 400; font-style: normal; font-display: block; src: url("../assets/fonts/space-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 700; font-style: normal; font-display: block; src: url("../assets/fonts/space-mono-latin-700-normal.woff2") format("woff2"); }
+
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { background: transparent !important; }
+
+/* The Waggle's honey: flat honey-500 here, not honey-fill.png. The honey photo's rights are still an open item,
+   and putting the file on the website would put it online (the same reason the alerts leave the drips out). */
+.tx-waggle { --waggle-fill: linear-gradient(var(--honey-500), var(--honey-500)); }

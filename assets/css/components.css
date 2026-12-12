@@ -442,6 +442,16 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-show__step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-3); align-items: baseline; font-size: 15px; line-height: 1.45; color: var(--wax-300); }
 .tx-show__step-label { font-family: var(--font-pixel); font-size: 13px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300); }
 .tx-show__step-game { font-family: var(--font-display); font-weight: 800; color: var(--wax-50); }
+/* Last played (Sarah, Dec 12, 2026): Throwback Thursday's card always shows two games, the one up next and the last one played.
+   Its one lineup row takes a wider label (LAST PLAYED) and links to that game's last stream. */
+.tx-show__step--last { grid-template-columns: max-content minmax(0, 1fr); }
+.tx-show__step-link {
+  font-weight: 700; color: var(--wax-50); white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.tx-show__step-link:hover { color: var(--wax-50); text-decoration-color: var(--honey-500); text-decoration-thickness: 4px; }
+.tx-show__step-link:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
+.tx-phone .tx-show__step--last { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 
 /* Season: the week-by-week schedule for a run of streams. An ink header band names the two shows; then one row per week:
    a pixel week label, that week's Tuesday and its Thursday. Under tx-phone the header hides and each stream shows its show's name. */
@@ -460,12 +470,24 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
 .tx-season__stream--off .tx-season__title { font-weight: 500; color: var(--text-secondary); }
 /* Streamed (Sarah, Dec 8, 2026): a stream that has aired greys out; the website adds the class 4 hours after the start.
    " · Streamed" after the date carries the meaning, not the gray. */
-.tx-season__stream--done { opacity: 0.55; filter: grayscale(1); }
+.tx-season__stream--done > :not(.tx-season__watch) { opacity: 0.55; filter: grayscale(1); }
 .tx-season__stream--done .tx-season__date::after { content: " \00B7  Streamed"; font-weight: 400; }
+/* Watch the replay (Sarah, Dec 12, 2026): an aired stream links to its video on YouTube. The link stays at full strength
+   while the rest of the row greys out. A row can carry its link ahead of time with the hidden attribute; the website
+   shows it once the stream has aired, at the same moment the row greys out. */
+.tx-season__watch {
+  margin-top: 2px; font-family: var(--font-body); font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--text-primary);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+.tx-season__watch:hover { color: var(--text-primary); text-decoration-color: var(--honey-500); text-decoration-thickness: 4px; }
+.tx-season__watch:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
+.tx-season__watch[hidden] { display: none; }
 .tx-phone .tx-season__head { display: none; }
 .tx-phone .tx-season__week { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }
 .tx-phone .tx-season__show { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-family: var(--font-pixel); font-size: 11px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
 .tx-phone .tx-season__title { font-size: 17px; }
+.tx-phone .tx-season__watch { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; }
+.tx-phone .tx-season__watch[hidden] { display: none; }
 
 /* Queue: games lined up in order, on an ink strip. Used with Season for the Throwback Thursday queue: the game being played first, then what's next. */
 .tx-queue { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-5); background: var(--hive-950); border-radius: var(--radius-md); color: var(--wax-50); }
