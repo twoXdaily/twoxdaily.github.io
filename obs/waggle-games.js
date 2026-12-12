@@ -1,6 +1,6 @@
 // The Waggle's comb: one game per line, between the two backticks.
 // Locked in by Sarah on Dec 12, 2026. A game stays in the comb until it's beaten;
-// "A DOS classic" stays in always (Sarah picks the game from her DOS library when it lands).
+// "A DOS classic" stays in always (Sarah picks a DOS game she's bought on GOG when it lands).
 // Each game's streaming rules are in the game list. 2 to 22 games.
 // Lines that start with // are skipped, so you can park a game there.
 window.txWaggleGames = `
