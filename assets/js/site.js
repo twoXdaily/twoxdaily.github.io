@@ -91,6 +91,7 @@
         for (var k = 0; k < inRow; k++, i++) {
           var x = ox + (start + k) * w + (r % 2 ? w / 2 : 0), y = r * 0.75 * h;
           var c = cells[i], size = Math.max(13, Math.min(22, w * 0.105));
+          c.cx = x + w / 2; c.cy = y + h / 2; c.w = w;
           c.el.style.cssText = 'left:' + (x + w * 0.03) + 'px;top:' + (y + h * 0.03) + 'px;width:' + (w * 0.94) + 'px;height:' + (h * 0.94) + 'px;font-size:' + size + 'px;';
           var maxW = w * 0.94 * 0.74, maxH = h * 0.94 * 0.46;
           c.name.style.display = 'block';
@@ -105,6 +106,125 @@
     layoutComb();
     window.addEventListener('resize', layoutComb);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutComb);
+    tryWaggle(comb, cells, games);
+  }
+
+  /* Try the Waggle (Sarah, Dec 12, 2026): runs the comb in the browser, just for fun, the same way as the stream scene:
+     the game is drawn first (every cell has the same chance), then 22 hops are worked out backward from it, so they're only
+     the show. Lands on two. No sound; no hops for reduced motion. */
+  function tryWaggle(comb, cells, games) {
+    var row = document.querySelector('[data-comb-try-row]');
+    var btn = document.querySelector('[data-comb-try]');
+    var status = document.querySelector('[data-comb-status]');
+    var box = document.querySelector('[data-comb-picks]');
+    if (!row || !btn || !status || !box || cells.length < 2) return;
+    row.hidden = false;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var HOPS = 22, running = false, picked = [];
+    function draw(n) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+        do { window.crypto.getRandomValues(a); } while (a[0] >= lim);
+        return a[0] % n;
+      }
+      return Math.floor(Math.random() * n);
+    }
+    function neighbors() {
+      cells.forEach(function (a, ai) {
+        a.nb = [];
+        cells.forEach(function (b, bi) { if (ai !== bi && Math.hypot(a.cx - b.cx, a.cy - b.cy) < a.w * 1.1) a.nb.push(bi); });
+      });
+    }
+    function walkTo(target, avoid) {
+      var path = [target], prev = -1, cur = target;
+      for (var s = 1; s < HOPS; s++) {
+        var nb = cells[cur].nb.filter(function (j) { return avoid.indexOf(j) < 0; });
+        var opts = nb.filter(function (j) { return j !== prev; });
+        if (!opts.length) opts = nb;
+        if (!opts.length) opts = cells.map(function (c, j) { return j; }).filter(function (j) { return avoid.indexOf(j) < 0 && j !== cur; });
+        if (!opts.length) opts = [cur];
+        var next = opts[draw(opts.length)];
+        prev = cur; cur = next; path.push(cur);
+      }
+      return path.reverse();
+    }
+    function clearHops() { cells.forEach(function (c) { c.el.classList.remove('tx-waggle__cell--hop'); }); }
+    function clearAll() {
+      cells.forEach(function (c) {
+        c.el.classList.remove('tx-waggle__cell--hop', 'tx-waggle__cell--picked', 'tx-waggle__cell--waggle');
+        var num = c.el.querySelector('.tx-waggle__num');
+        if (num) num.parentNode.removeChild(num);
+      });
+      comb.classList.remove('tx-waggle--done');
+    }
+    function land(t, k) {
+      var c = cells[t];
+      clearHops();
+      picked.push(t);
+      c.el.classList.add('tx-waggle__cell--picked');
+      var num = document.createElement('span');
+      num.className = 'tx-waggle__num';
+      num.textContent = String(k + 1);
+      c.el.insertBefore(num, c.name);
+      if (!still) {
+        c.el.classList.add('tx-waggle__cell--waggle');
+        setTimeout(function () { c.el.classList.remove('tx-waggle__cell--waggle'); }, 620);
+      }
+    }
+    function runPick(k, done) {
+      status.textContent = 'Waggling \u00B7 pick ' + (k + 1) + ' of 2';
+      var avail = cells.map(function (c, i) { return i; }).filter(function (i) { return picked.indexOf(i) < 0; });
+      var target = avail[draw(avail.length)];
+      if (still) { land(target, k); setTimeout(done, 300); return; }
+      var path = walkTo(target, picked), i = 0;
+      (function step() {
+        clearHops();
+        cells[path[i]].el.classList.add('tx-waggle__cell--hop');
+        if (i === path.length - 1) { setTimeout(function () { land(target, k); setTimeout(done, 1000); }, 160); return; }
+        var d = 55 + 465 * Math.pow(i / (path.length - 1), 2.2);
+        i += 1;
+        setTimeout(step, d);
+      })();
+    }
+    function showPicks() {
+      comb.classList.add('tx-waggle--done');
+      status.textContent = '';
+      box.textContent = '';
+      var pair = document.createElement('div');
+      pair.className = 'site-comb__pair';
+      picked.forEach(function (t, k) {
+        var r = document.createElement('div'), n = document.createElement('span'), p = document.createElement('p');
+        r.className = 'tx-waggle-pick';
+        n.className = 'tx-waggle-pick__num';
+        n.textContent = String(k + 1);
+        p.className = 'tx-waggle-pick__name';
+        p.textContent = games[t];
+        r.appendChild(n); r.appendChild(p); pair.appendChild(r);
+      });
+      var line = document.createElement('p');
+      line.className = 'site-comb__line';
+      line.textContent = 'On stream, the hive picks one of these two in chat.';
+      box.appendChild(pair);
+      box.appendChild(line);
+      box.hidden = false;
+    }
+    btn.addEventListener('click', function () {
+      if (running) return;
+      running = true;
+      btn.setAttribute('aria-disabled', 'true');
+      picked = [];
+      clearAll();
+      box.hidden = true;
+      neighbors();
+      runPick(0, function () {
+        runPick(1, function () {
+          showPicks();
+          btn.textContent = 'Try again';
+          btn.removeAttribute('aria-disabled');
+          running = false;
+        });
+      });
+    });
   }
 
   /* The viewer's own time for the next streams, worked out from their real dates so daylight saving is right. */

@@ -65,9 +65,23 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
 /* ---------- The Waggle page (Dec 12, 2026): the design system's Waggle comb, unlit, laid out by site.js to fit the page.
    Flat honey, not the honey photo, until the honey art rights are confirmed (same as the OBS scene). ---------- */
 .site-comb { position: relative; margin: 0; padding: 0; list-style: none; --waggle-fill: linear-gradient(var(--honey-500), var(--honey-500)); }
-.site-comb .tx-waggle__cell { color: var(--wax-50); }
 .site-comb__count { margin: 0; font-family: var(--font-pixel); font-size: 16px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wax-300); text-align: center; }
 .site-comb-section .h-section { color: var(--wax-50); }
+/* Try the Waggle (Sarah, Dec 12, 2026): the comb runs in the browser, just for fun. The picks show as small WagglePick rows. */
+.site-comb__try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.site-comb__try[hidden] { display: none; }
+.site-comb__try .tx-btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.site-comb__fun { margin: 0; font-size: 16px; line-height: 1.5; color: var(--wax-300); }
+.site-comb__result { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.site-comb__status { margin: 0; font-family: var(--font-pixel); font-size: 16px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--honey-500); text-align: center; }
+.site-comb__status:empty { display: none; }
+.site-comb__picks { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.site-comb__picks[hidden] { display: none; }
+.site-comb__pair { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+.site-comb__picks .tx-waggle-pick { gap: var(--space-4); padding: 8px 20px 8px 8px; border-width: 3px; box-shadow: 0 0 0 3px var(--stroke-ink); }
+.site-comb__picks .tx-waggle-pick__num { width: 32px; height: 37px; font-size: 18px; }
+.site-comb__picks .tx-waggle-pick__name { font-size: 24px; }
+.site-comb__line { margin: 0; font-size: 18px; line-height: 1.5; color: var(--wax-50); text-align: center; }
 
 /* ---------- Layout ---------- */
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-7); box-sizing: content-box; }
@@ -167,6 +181,8 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
   .tx-season__week { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }
   .tx-season__show { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-family: var(--font-pixel); font-size: 11px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
   .tx-season__title { font-size: 17px; }
+  .site-comb__picks, .site-comb__pair { align-self: stretch; }
+  .site-comb__pair { flex-direction: column; }
   .tx-season__watch { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; }
   .tx-show__step--last { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tx-queue { padding: var(--space-4); }

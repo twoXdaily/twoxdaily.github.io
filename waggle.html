@@ -24,7 +24,7 @@
 <link rel="preload" href="assets/fonts/rubik-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/components.css?v=20261212-2">
-<link rel="stylesheet" href="assets/css/site.css?v=20261212-3">
+<link rel="stylesheet" href="assets/css/site.css?v=20261212-4">
 <script src="obs/waggle-games.js?v=20261212-1" defer></script>
 <script src="assets/js/site.js" defer></script>
 </head>
@@ -75,7 +75,15 @@
       <h2 class="h-section" id="comb-title">In the comb</h2>
       <p class="lead">Retro games I own and can stream. Before each Waggle, I pick which ones go in.</p>
     </div>
+    <div class="site-comb__try" data-comb-try-row hidden>
+      <button class="tx-btn" type="button" data-comb-try>Try the Waggle</button>
+      <p class="site-comb__fun">Just for fun: the real pick happens live on stream.</p>
+    </div>
     <ul class="tx-waggle site-comb" data-comb aria-label="Games in the comb"></ul>
+    <div class="site-comb__result" aria-live="polite">
+      <p class="site-comb__status" data-comb-status></p>
+      <div class="site-comb__picks" data-comb-picks hidden></div>
+    </div>
     <p class="site-comb__count" data-comb-count></p>
     <noscript><p class="lead">Turn on JavaScript to see the games in the comb.</p></noscript>
   </div>
