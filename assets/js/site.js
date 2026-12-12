@@ -1,4 +1,5 @@
-/* twoXdaily website: the phone menu, the viewer's own stream time, hiding streams that have passed, and greying out aired streams in the season list.
+/* twoXdaily website: the phone menu, the viewer's own stream time, hiding streams that have passed, greying out aired streams in the season list,
+   and the Waggle page's comb.
    No tracking, no cookies, nothing sent anywhere. */
 (function () {
   var root = document.documentElement;
@@ -45,6 +46,66 @@
     var start = t ? Date.parse(t.getAttribute('datetime')) : NaN;
     if (!isNaN(start) && start < aired) stream.classList.add('tx-season__stream--done');
   });
+
+  /* The Waggle page (Waggle): the games in obs/waggle-games.js as honeycomb cells, the same pointy-top hexes as the stream
+     scene (height = width x 1.1547, rows 0.75 x height apart, every other row shifted half a cell), sized to fit the page. */
+  var comb = document.querySelector('[data-comb]');
+  if (comb && window.txWaggleGames) {
+    var seen = {};
+    var games = String(window.txWaggleGames).split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) {
+      if (!s || s.indexOf('//') === 0 || seen[s.toLowerCase()]) return false;
+      seen[s.toLowerCase()] = true;
+      return true;
+    }).slice(0, 22);
+    var count = document.querySelector('[data-comb-count]');
+    if (count) count.textContent = games.length + (games.length === 1 ? ' game' : ' games') + ' in the comb \u00B7 every cell has the same chance';
+    var cells = games.map(function (g) {
+      var li = document.createElement('li');
+      li.className = 'tx-waggle__cell';
+      var name = document.createElement('span');
+      name.className = 'tx-waggle__name';
+      name.textContent = g;
+      li.appendChild(name);
+      comb.appendChild(li);
+      return { el: li, name: name };
+    });
+    var layoutComb = function () {
+      var W = comb.clientWidth, n = cells.length;
+      if (!W || !n) return;
+      var cols = Math.min(n, W >= 900 ? 5 : W >= 560 ? 3 : 2);
+      var rows = Math.ceil(n / cols);
+      var w = Math.min(210, W / (cols + (rows > 1 ? 0.5 : 0)));
+      var h = w * 1.1547;
+      // Center the comb by the cells' outer edges, since a half-shifted row can stick out past the first.
+      var minX = Infinity, maxX = 0;
+      for (var rr = 0, left = n; rr < rows; rr++) {
+        var c2 = Math.min(cols, left), s2 = Math.floor((cols - c2) / 2), shift = rr % 2 ? w / 2 : 0;
+        minX = Math.min(minX, s2 * w + shift);
+        maxX = Math.max(maxX, (s2 + c2) * w + shift);
+        left -= c2;
+      }
+      var ox = (W - (maxX - minX)) / 2 - minX, i = 0;
+      comb.style.height = Math.ceil(h + (rows - 1) * 0.75 * h) + 'px';
+      for (var r = 0; r < rows; r++) {
+        var inRow = Math.min(cols, n - i), start = Math.floor((cols - inRow) / 2);
+        for (var k = 0; k < inRow; k++, i++) {
+          var x = ox + (start + k) * w + (r % 2 ? w / 2 : 0), y = r * 0.75 * h;
+          var c = cells[i], size = Math.max(13, Math.min(22, w * 0.105));
+          c.el.style.cssText = 'left:' + (x + w * 0.03) + 'px;top:' + (y + h * 0.03) + 'px;width:' + (w * 0.94) + 'px;height:' + (h * 0.94) + 'px;font-size:' + size + 'px;';
+          var maxW = w * 0.94 * 0.74, maxH = h * 0.94 * 0.46;
+          c.name.style.display = 'block';
+          c.name.style.maxWidth = maxW + 'px';
+          while (size > 12 && (c.name.scrollWidth > maxW + 1 || c.name.offsetHeight > maxH)) {
+            size -= 1;
+            c.el.style.fontSize = size + 'px';
+          }
+        }
+      }
+    };
+    layoutComb();
+    window.addEventListener('resize', layoutComb);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutComb);
+  }
 
   /* The viewer's own time for the next streams, worked out from their real dates so daylight saving is right. */
   function showLocalTime(upcoming) {

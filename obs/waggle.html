@@ -22,6 +22,19 @@
   .w-cam { position: absolute; left: 64px; top: 703px; width: 544px; height: 313px; box-sizing: border-box; border: 4px dashed rgba(200, 198, 192, 0.5); display: none; align-items: center; justify-content: center; font-family: var(--font-pixel); font-size: 24px; letter-spacing: 0.06em; color: rgba(200, 198, 192, 0.7); }
   .camspot .w-cam { display: flex; }
   .tx-waggle-pick { cursor: default; }
+  /* The picker (Sarah, Dec 12, 2026): only Sarah sees it, in OBS's Interact window. P opens it while the Waggle hasn't started. */
+  .w-picker { position: absolute; left: 840px; top: 70px; width: 1000px; height: 890px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 40px 48px; background: var(--hive-900); border: 4px solid var(--honey-500); box-shadow: 0 0 0 4px var(--stroke-ink); z-index: 5; }
+  .w-picker[hidden] { display: none; }
+  .w-picker__label { font-family: var(--font-pixel); font-size: 24px; line-height: 1; letter-spacing: 0.06em; color: var(--honey-500); }
+  .w-picker__note { margin: 0; font-size: 24px; line-height: 1.35; color: var(--wax-300); }
+  .w-picker__list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin: 0; padding: 0; list-style: none; overflow: auto; }
+  .w-picker__item label { display: flex; align-items: center; gap: 16px; min-height: 64px; font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.1; color: var(--wax-50); cursor: pointer; }
+  .w-picker__item input { flex: none; width: 36px; height: 36px; accent-color: var(--honey-500); }
+  .w-picker__row { display: flex; align-items: center; gap: 20px; margin-top: auto; }
+  .w-picker__row .tx-btn { min-height: 64px; font-size: 26px; padding: 12px 36px; }
+  .w-picker__ghost { min-height: 64px; padding: 12px 28px; border-radius: var(--radius-pill); border: 2px solid var(--wax-300); background: transparent; color: var(--wax-50); font: 700 24px/1.2 var(--font-body); cursor: pointer; }
+  .w-picker__warn { margin: 0; font-size: 24px; color: var(--honey-500); }
+  .w-picker button:focus-visible, .w-picker input:focus-visible { outline: 3px solid var(--wax-50); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -29,7 +42,8 @@
      The comb lands on two games, then chat picks one. Built from the design system's Waggle component.
      Hosted on the website for OBS (Dec 12, 2026): add a Browser source with the URL https://twoxdaily.com/obs/waggle.html, 1920 x 1080.
      It isn't linked from the site. Games: obs/waggle-games.js (bump its ?v= below when the list changes). Settings in the address: ?sound=off, ?auto=off (don't start when the scene goes live), ?camspot=on (shows where the webcam frame sits).
-     Keys (OBS: right-click the source › Interact): Space starts, 1 or 2 = the hive picked it, Shift+1 or Shift+2 = you picked it, R starts over. -->
+     Keys (OBS: right-click the source › Interact): Space starts, 1 or 2 = the hive picked it, Shift+1 or Shift+2 = you picked it, R starts over,
+     P opens the picker (before the Waggle starts): tick which games go in the comb, then Done. The ticks are saved in OBS. -->
 <div id="stage" data-theme="dark" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--hive-950); color: var(--wax-50); font-family: var(--font-body);">
   <div class="tx-honeycomb" style="position: absolute; inset: 0; background-size: 78px 135px;"></div>
   <div class="w-left">
@@ -39,6 +53,17 @@
   </div>
   <div id="comb" class="tx-waggle" style="position: absolute; left: 840px; top: 70px; width: 1000px; height: 890px;"></div>
   <div class="w-count" id="count"></div>
+  <!-- The picker: which of the games in waggle-games.js go in this comb. Only shown while you press P in Interact. -->
+  <div class="w-picker" id="picker" hidden>
+    <span class="w-picker__label">PICK THE COMB</span>
+    <p class="w-picker__note">Tick the games for this Waggle. Unticked games stay out until you tick them again.</p>
+    <ul class="w-picker__list" id="pickerList"></ul>
+    <div class="w-picker__row">
+      <button class="tx-btn" type="button" id="pickerDone">Done</button>
+      <button class="w-picker__ghost" type="button" id="pickerAll">Tick all</button>
+      <p class="w-picker__warn" id="pickerWarn" hidden>Tick at least 2 games.</p>
+    </div>
+  </div>
   <!-- Where the webcam frame sits (webcam-frame.html, bottom-left). Only shown with ?camspot=on, to check the layout. -->
   <div class="w-cam" aria-hidden="true">WEBCAM FRAME</div>
 </div>
@@ -52,6 +77,8 @@
   var stage = document.getElementById('stage');
 
   var games = [];
+  var pool = [];                    // every game in waggle-games.js
+  var OFF_KEY = 'txWaggleOff';      // the games Sarah unticked in the picker, saved in OBS
   var cells = [];                   // { el, cx, cy, nb: [neighbor indexes] }
   var picks = [];                   // cell indexes, in pick order
   var state = 'idle';               // idle · running · result · winner
@@ -282,7 +309,7 @@
 
   // ---- Actions
   function start() {
-    if (state !== 'idle' || games.length === 0) return;
+    if (state !== 'idle' || games.length === 0 || (picker && !picker.hidden)) return;
     audio();
     state = 'running';
     render();
@@ -338,10 +365,67 @@
   window.txWaggle = {
     start: start, reset: reset, declare: declare, setGames: setGames, snapshot: snapshot,
     setSound: function (on) { sound = !!on; },
-    setCamSpot: function (on) { stage.classList.toggle('camspot', !!on); }
+    setCamSpot: function (on) { stage.classList.toggle('camspot', !!on); },
+    openPicker: openPicker, closePicker: closePicker
   };
 
+  // ---- The picker (Sarah, Dec 12, 2026): while it's just Sarah, she picks which games go in the comb.
+  var picker = document.getElementById('picker');
+  var pickerList = document.getElementById('pickerList');
+  var pickerWarn = document.getElementById('pickerWarn');
+  function unticked() {
+    try { var off = JSON.parse(localStorage.getItem(OFF_KEY) || '[]'); return Array.isArray(off) ? off : []; } catch (e) { return []; }
+  }
+  function inComb() {
+    var off = unticked().map(function (g) { return g.toLowerCase(); });
+    var on = pool.filter(function (g) { return off.indexOf(g.toLowerCase()) < 0; });
+    return on.length >= 2 ? on : pool;
+  }
+  function buildPicker() {
+    pickerList.textContent = '';
+    var off = unticked().map(function (g) { return g.toLowerCase(); });
+    pool.forEach(function (g) {
+      var li = el('li', 'w-picker__item'), label = el('label'), box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = g;
+      box.checked = off.indexOf(g.toLowerCase()) < 0;
+      box.addEventListener('change', checkPicker);
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(g));
+      li.appendChild(label);
+      pickerList.appendChild(li);
+    });
+    checkPicker();
+  }
+  function ticked() {
+    return Array.prototype.filter.call(pickerList.querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.value; });
+  }
+  function checkPicker() { pickerWarn.hidden = ticked().length >= 2; }
+  function openPicker() {
+    if (state !== 'idle' || !pool.length) return;
+    buildPicker();
+    picker.hidden = false;
+    var first = pickerList.querySelector('input');
+    if (first) first.focus();
+  }
+  function closePicker() {
+    var on = ticked();
+    if (on.length < 2) { checkPicker(); return; }
+    var off = pool.filter(function (g) { return on.indexOf(g) < 0; });
+    try { localStorage.setItem(OFF_KEY, JSON.stringify(off)); } catch (e) {}
+    picker.hidden = true;
+    setGames(inComb());
+  }
+  picker.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.getElementById('pickerDone').addEventListener('click', closePicker);
+  document.getElementById('pickerAll').addEventListener('click', function () {
+    Array.prototype.forEach.call(pickerList.querySelectorAll('input'), function (b) { b.checked = true; });
+    checkPicker();
+  });
+
   document.addEventListener('keydown', function (e) {
+    if (e.code === 'KeyP') { e.preventDefault(); if (picker.hidden) openPicker(); else closePicker(); return; }
+    if (!picker.hidden) return;
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); start(); }
     else if (e.code === 'KeyR') reset();
     else if (e.code === 'Digit1' || e.code === 'Numpad1') declare(1, e.shiftKey ? 'me' : 'hive');
@@ -350,7 +434,8 @@
   stage.addEventListener('click', function () { start(); });
 
   stage.classList.toggle('camspot', txParam('camspot', 'off') === 'on');
-  games = parseGames(window.txWaggleGames);
+  pool = parseGames(window.txWaggleGames);
+  games = inComb();
   layout();
   restore();
   markPicks();
