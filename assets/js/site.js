@@ -72,7 +72,10 @@
     var layoutComb = function () {
       var W = comb.clientWidth, n = cells.length;
       if (!W || !n) return;
-      var cols = Math.min(n, W >= 900 ? 5 : W >= 560 ? 3 : 2);
+      // Up to 5 across (3 on tablets, 2 on phones), or one fewer when that fills the last row better (12 games: 4 + 4 + 4).
+      var most = Math.min(n, W >= 900 ? 5 : W >= 560 ? 3 : 2), cols = most;
+      var gap = function (c) { return (c - n % c) % c; };
+      if (most > 2 && gap(most - 1) < gap(most)) cols = most - 1;
       var rows = Math.ceil(n / cols);
       var w = Math.min(210, W / (cols + (rows > 1 ? 0.5 : 0)));
       var h = w * 1.1547;
