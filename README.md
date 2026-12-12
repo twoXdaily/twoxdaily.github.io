@@ -12,6 +12,7 @@ The twoXdaily website: streams, the episode guide, the FAQ and About. Plain HTML
 | `faq.html` | FAQ |
 | `about.html` | About |
 | `404.html` | Page not found |
+| `obs/waggle.html` | The Waggle stream scene, for OBS only (not linked from the site, hidden from search) |
 
 ## Links
 
@@ -22,10 +23,11 @@ The twoXdaily website: streams, the episode guide, the FAQ and About. Plain HTML
 
 - **After each saga stream:** in `episodes.html`, add the recap and point the link at the stream's video, then add the next episode as Next up. Only the next episode is listed ahead of time.
 - **Each week:** in `streams.html`, update the two Up next rows (date, title, badge) to the next Tuesday and Thursday. Rows whose stream has passed hide themselves, so an old date never shows.
-- **Saga names:** each saga row in the This season list (`streams.html`) gets its name (`Ep. N: Name`, like the episode guide, with the show line `The saga · Valheim`) only once it has aired or is next up. Later rows stay `Valheim · Ep. N` until Sarah names them. Streams that have aired grey out on their own: `site.js` adds `tx-season__stream--done` 4 hours after the start.
+- **Saga names:** each saga row in the This season list (`streams.html`) gets its name (`Ep. N: Name`, like the episode guide, with the show line `The saga · Valheim`) only once it has aired or is next up. Later rows stay `Valheim · Ep. N` until Sarah names them. Streams that have aired grey out on their own: `site.js` adds `tx-season__stream--done` 4 hours after the start, and shows the row's Watch the replay link if it has one.
 - **Home:** after each saga stream, update the Latest stream card on `index.html`: the episode, a one-line recap with the next episode's date, and the link to its video.
-- **Throwback Thursday's game:** Cuphead from Dec 17 (Wayward Souls was Dec 10). When it's beaten and the Waggle picks the next game, put the new name on the Thursday card in `streams.html` (Now playing), the Up next row and the season list.
-- **Each stream's reminder link:** once a stream is scheduled in YouTube Studio, point its Get a reminder links at its watch page (it has YouTube's Notify me button): Up next in `streams.html`, plus Home's stream card and the episode guide for saga episodes. After the stream, the same link plays the replay.
+- **Throwback Thursday's card:** it always shows two games: Up next (the game for the next Thursday, until it's beaten) and Last played (the game before it, with the date of its last stream and its Watch the replay link). Cuphead is up next from Dec 17; Wayward Souls (Dec 10) is last played. When Cuphead is beaten (or rage quit) and the Waggle picks the next game, Cuphead moves down to Last played with its last stream's date and link, and the pick goes up next. Put the new game in the Up next row and the season list too, and park it in `obs/waggle-games.js` (see The Waggle).
+- **Each stream's reminder link:** once a stream is scheduled in YouTube Studio, point its Get a reminder links at its watch page (it has YouTube's Notify me button): Up next in `streams.html`, plus Home's stream card and the episode guide for saga episodes. After the stream, the same link plays the replay. Add the same link to the stream's row in the This season list as `<a class="tx-season__watch" … hidden>Watch the replay</a>`: it stays hidden until the stream has aired, then shows with the greyed-out row, so every past stream on the schedule links to its replay with no update after the stream.
+- **The Waggle (`obs/`):** the Throwback Thursday game picker, hosted here so OBS can load it by URL: a Browser source with the URL `https://twoxdaily.com/obs/waggle.html`, Width 1920, Height 1080, **Control audio via OBS** ticked for its sounds. Its games are in `obs/waggle-games.js`, one per line, with `//` parking a game (the game being played stays parked until it's beaten). After changing the list, bump the `?v=` on `waggle-games.js` in `obs/waggle.html`, then use the source's **Refresh cache of current page** in OBS. Its cells use flat honey, not the honey photo, until the honey art rights are confirmed.
 - **When `site.css` or `components.css` changes:** bump the `?v=` on that stylesheet's link in every page, so browsers load the new file right away instead of a cached copy.
 - **When the Discord opens:** in every page's footer, turn `<span class="tx-footer__soon">Discord · coming soon</span>` into a link (`tx-footer__link`, opening in a new tab like YouTube and X).
 

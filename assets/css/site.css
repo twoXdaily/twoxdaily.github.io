@@ -160,6 +160,9 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
   .tx-season__week { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }
   .tx-season__show { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-family: var(--font-pixel); font-size: 11px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
   .tx-season__title { font-size: 17px; }
+  .tx-season__watch { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; }
+  .tx-season__watch[hidden] { display: none; }
+  .tx-show__step--last { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tx-queue { padding: var(--space-4); }
   .tx-queue__list { flex-direction: column; gap: var(--space-2); }
   .tx-faq__q { padding: 12px 16px; font-size: 18px; }

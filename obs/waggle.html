@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>twoXdaily · The Waggle</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/components.css?v=20261212-1">
+<link rel="stylesheet" href="obs.css?v=20261212-1">
+<script src="scene.js?v=20261212-1"></script>
+<script src="waggle-games.js?v=20261212-1"></script>
+<style>
+  .w-left { position: absolute; left: 120px; top: 104px; width: 680px; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .w-title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 104px; line-height: 0.92; white-space: nowrap; letter-spacing: -0.01em; color: var(--wax-50); }
+  .w-panel { display: flex; flex-direction: column; gap: 16px; width: 680px; margin-top: 12px; }
+  .w-lead { margin: 0; font-size: 32px; line-height: 1.3; color: var(--wax-300); }
+  .w-status { margin: 12px 0 0; font-family: var(--font-pixel); font-size: 32px; line-height: 1; letter-spacing: 0.06em; color: var(--honey-500); }
+  .w-line { margin: 12px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1.15; color: var(--wax-50); }
+  .w-line b { color: var(--honey-500); font-weight: 900; }
+  .w-count { position: absolute; left: 840px; top: 984px; width: 1000px; text-align: center; font-family: var(--font-pixel); font-size: 24px; line-height: 1; letter-spacing: 0.06em; color: var(--wax-300); }
+  .w-cam { position: absolute; left: 64px; top: 703px; width: 544px; height: 313px; box-sizing: border-box; border: 4px dashed rgba(200, 198, 192, 0.5); display: none; align-items: center; justify-content: center; font-family: var(--font-pixel); font-size: 24px; letter-spacing: 0.06em; color: rgba(200, 198, 192, 0.7); }
+  .camspot .w-cam { display: flex; }
+  .tx-waggle-pick { cursor: default; }
+</style>
+</head>
+<body>
+<!-- The Waggle (Sarah, Dec 5, 2026): picks the next Throwback Thursday game until the hive is big enough for the bracket.
+     The comb lands on two games, then chat picks one. Built from the design system's Waggle component.
+     Hosted on the website for OBS (Dec 12, 2026): add a Browser source with the URL https://twoxdaily.com/obs/waggle.html, 1920 x 1080.
+     It isn't linked from the site. Games: obs/waggle-games.js (bump its ?v= below when the list changes). Settings in the address: ?sound=off, ?auto=off (don't start when the scene goes live), ?camspot=on (shows where the webcam frame sits).
+     Keys (OBS: right-click the source › Interact): Space starts, 1 or 2 = the hive picked it, Shift+1 or Shift+2 = you picked it, R starts over. -->
+<div id="stage" data-theme="dark" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--hive-950); color: var(--wax-50); font-family: var(--font-body);">
+  <div class="tx-honeycomb" style="position: absolute; inset: 0; background-size: 78px 135px;"></div>
+  <div class="w-left">
+    <span class="tx-badge tx-badge--lg tx-badge--honey">Throwback Thursday</span>
+    <h1 class="w-title">The Waggle</h1>
+    <div class="w-panel" id="panel" aria-live="polite"></div>
+  </div>
+  <div id="comb" class="tx-waggle" style="position: absolute; left: 840px; top: 70px; width: 1000px; height: 890px;"></div>
+  <div class="w-count" id="count"></div>
+  <!-- Where the webcam frame sits (webcam-frame.html, bottom-left). Only shown with ?camspot=on, to check the layout. -->
+  <div class="w-cam" aria-hidden="true">WEBCAM FRAME</div>
+</div>
+<script>
+{
+  var AREA = { w: 1000, h: 890 };
+  var HOPS = 22;                    // hops per pick: the Twos rule
+  var comb = document.getElementById('comb');
+  var panel = document.getElementById('panel');
+  var count = document.getElementById('count');
+  var stage = document.getElementById('stage');
+
+  var games = [];
+  var cells = [];                   // { el, cx, cy, nb: [neighbor indexes] }
+  var picks = [];                   // cell indexes, in pick order
+  var state = 'idle';               // idle · running · result · winner
+  var winner = -1, who = 'hive';
+  var timers = [];
+  var sound = txParam('sound', 'on') !== 'off';
+  var auto = txParam('auto', 'on') !== 'off';
+  var KEY = 'txWaggle';
+
+  function parseGames(text) {
+    var seen = {};
+    return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) {
+      if (!s || s.indexOf('//') === 0 || seen[s.toLowerCase()]) return false;
+      seen[s.toLowerCase()] = true;
+      return true;
+    }).slice(0, 22);
+  }
+
+  // A fair draw: every option has the same chance (crypto random, no modulo bias).
+  function draw(n) {
+    var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---- The comb: pointy-top hexes, rows 0.75 x height apart, every other row shifted half a cell.
+  function layout() {
+    comb.textContent = '';
+    cells = [];
+    var n = games.length;
+    count.textContent = n ? n + (n === 1 ? ' GAME' : ' GAMES') + ' IN THE COMB · EVERY CELL HAS THE SAME CHANCE' : '';
+    if (!n) return;
+    var best = null;
+    for (var c = 1; c <= n; c++) {
+      var r = Math.ceil(n / c);
+      var w = Math.min(AREA.w / (c + (r > 1 ? 0.5 : 0)), AREA.h / (1.1547 * (1 + 0.75 * (r - 1))), 250);
+      if (!best || w > best.w + 0.5) best = { c: c, r: r, w: w };
+    }
+    var w = best.w, h = w * 1.1547;
+    var totalW = best.c * w + (best.r > 1 ? w / 2 : 0), totalH = h + (best.r - 1) * 0.75 * h;
+    var ox = (AREA.w - totalW) / 2, oy = (AREA.h - totalH) / 2, i = 0;
+    var type = Math.max(16, Math.min(30, w * 0.105));
+    for (var row = 0; row < best.r; row++) {
+      var inRow = Math.min(best.c, n - i), start = Math.floor((best.c - inRow) / 2);
+      for (var k = 0; k < inRow; k++, i++) {
+        var x = ox + (start + k) * w + (row % 2 ? w / 2 : 0), y = oy + row * 0.75 * h;
+        var cell = el('div', 'tx-waggle__cell');
+        cell.style.cssText = 'left:' + (x + w * 0.03) + 'px;top:' + (y + h * 0.03) + 'px;width:' + (w * 0.94) + 'px;height:' + (h * 0.94) + 'px;font-size:' + type + 'px;';
+        var name = el('span', 'tx-waggle__name', games[i]);
+        cell.appendChild(name);
+        comb.appendChild(cell);
+        cells.push({ el: cell, name: name, cx: x + w / 2, cy: y + h / 2, w: w });
+      }
+    }
+    cells.forEach(function (a, ai) {
+      a.nb = [];
+      cells.forEach(function (b, bi) {
+        if (ai !== bi && Math.hypot(a.cx - b.cx, a.cy - b.cy) < w * 1.1) a.nb.push(bi);
+      });
+    });
+    fitNames();
+  }
+
+  // Shrink a name until it fits its cell, leaving room for the number.
+  function fitNames() {
+    cells.forEach(function (c) {
+      var maxW = c.w * 0.94 * 0.74, maxH = c.w * 1.1547 * 0.94 * 0.46;
+      var size = parseFloat(c.el.style.fontSize);
+      c.name.style.display = 'block';
+      c.name.style.maxWidth = maxW + 'px';
+      while (size > 13 && (c.name.scrollWidth > maxW + 1 || c.name.offsetHeight > maxH)) {
+        size -= 1;
+        c.el.style.fontSize = size + 'px';
+      }
+    });
+  }
+
+  // ---- Sounds, made in code (no samples): a tick per hop, a buzz and two notes on landing, a fanfare for the winner.
+  var ac = null;
+  function audio() {
+    try { if (window.parent !== window && window.parent.txAudio) return window.parent.txAudio(); } catch (e) {}
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  function tone(freq, at, dur, type, vol) {
+    var a = sound && audio();
+    if (!a) return;
+    var t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.setValueAtTime(vol || 0.05, t + dur - 0.01);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function buzz() {
+    var a = sound && audio();
+    if (!a) return;
+    var t = a.currentTime, o = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(196, t);
+    lfo.frequency.setValueAtTime(28, t); lg.gain.setValueAtTime(0.03, t);
+    g.gain.setValueAtTime(0.035, t); g.gain.setValueAtTime(0.035, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 0.32);
+    lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(a.destination);
+    o.start(t); lfo.start(t); o.stop(t + 0.34); lfo.stop(t + 0.34);
+    tone(659, 0.36, 0.09, 'square', 0.05);
+    tone(880, 0.46, 0.16, 'square', 0.05);
+  }
+  function fanfare() {
+    [[523, 0, 0.09], [659, 0.1, 0.09], [784, 0.2, 0.09], [1047, 0.3, 0.3]].forEach(function (n) { tone(n[0], n[1], n[2], 'square', 0.05); });
+  }
+
+  // ---- The waggle: draw the game first, then work the hops out backward from it, so they're only the show.
+  function walkTo(target, avoid) {
+    var path = [target], prev = -1, cur = target;
+    for (var s = 1; s < HOPS; s++) {
+      var nb = cells[cur].nb.filter(function (j) { return avoid.indexOf(j) < 0; });
+      var opts = nb.filter(function (j) { return j !== prev; });
+      if (!opts.length) opts = nb;
+      if (!opts.length) {
+        opts = cells.map(function (c, j) { return j; }).filter(function (j) { return avoid.indexOf(j) < 0 && j !== cur; });
+      }
+      if (!opts.length) opts = [cur];
+      var next = opts[draw(opts.length)];
+      prev = cur; cur = next; path.push(cur);
+    }
+    return path.reverse();
+  }
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function clearHops() { cells.forEach(function (c) { c.el.classList.remove('tx-waggle__cell--hop'); }); }
+
+  function runPick(done) {
+    var avail = cells.map(function (c, i) { return i; }).filter(function (i) { return picks.indexOf(i) < 0; });
+    var target = avail[draw(avail.length)];
+    if (txStill) { land(target, done); return; }
+    var path = walkTo(target, picks), i = 0;
+    (function step() {
+      clearHops();
+      cells[path[i]].el.classList.add('tx-waggle__cell--hop');
+      tone(i % 2 ? 784 : 659, 0, 0.03, 'square', 0.035);
+      if (i === path.length - 1) { later(function () { land(target, done); }, 160); return; }
+      var d = 55 + 465 * Math.pow(i / (path.length - 1), 2.2);
+      i += 1;
+      later(step, d);
+    })();
+  }
+
+  function land(t, done) {
+    clearHops();
+    picks.push(t);
+    markPicks();
+    var c = cells[t].el;
+    if (!txStill) {
+      c.classList.add('tx-waggle__cell--waggle');
+      later(function () { c.classList.remove('tx-waggle__cell--waggle'); }, 620);
+    }
+    buzz();
+    render();
+    later(done, txStill ? 300 : 1400);
+  }
+
+  function markPicks() {
+    cells.forEach(function (c, i) {
+      var k = picks.indexOf(i);
+      var num = c.el.querySelector('.tx-waggle__num');
+      if (num) num.remove();
+      c.el.classList.toggle('tx-waggle__cell--picked', k >= 0);
+      c.el.classList.toggle('tx-waggle__cell--passed', k >= 0 && winner >= 0 && k !== winner);
+      if (k >= 0) c.el.insertBefore(el('span', 'tx-waggle__num', String(k + 1)), c.name);
+    });
+    comb.classList.toggle('tx-waggle--done', state === 'result' || state === 'winner');
+  }
+
+  // ---- The left column, by state.
+  function pickRow(k) {
+    var row = el('div', 'tx-waggle-pick');
+    if (state === 'winner') row.classList.add(k === winner ? 'tx-waggle-pick--won' : 'tx-waggle-pick--passed');
+    row.appendChild(el('span', 'tx-waggle-pick__num', String(k + 1)));
+    row.appendChild(el('p', 'tx-waggle-pick__name', games[picks[k]]));
+    if (state === 'result') { row.style.cursor = 'pointer'; row.addEventListener('click', function (e) { e.stopPropagation(); declare(k + 1, 'hive'); }); }
+    return row;
+  }
+  function render() {
+    panel.textContent = '';
+    var lead = 'Real bees dance to show the hive where the best flowers are. Here, the comb picks two games, and the hive picks one.';
+    if (!games.length) {
+      panel.appendChild(el('p', 'w-lead', 'Add games to the comb to start.'));
+    } else if (state === 'idle') {
+      panel.appendChild(el('p', 'w-lead', lead));
+      panel.appendChild(el('p', 'w-status tx-blink', 'PRESS START'));
+    } else if (state === 'running') {
+      if (picks.length) picks.forEach(function (p, k) { panel.appendChild(pickRow(k)); });
+      else panel.appendChild(el('p', 'w-lead', lead));
+      var total = Math.min(2, games.length);
+      if (picks.length < total) panel.appendChild(el('p', 'w-status', 'WAGGLING · PICK ' + (picks.length + 1) + ' OF ' + total));
+    } else {
+      picks.forEach(function (p, k) { panel.appendChild(pickRow(k)); });
+      if (state === 'result') {
+        if (picks.length > 1) {
+          var vote = el('p', 'w-line', 'Vote 1 or 2 in chat.');
+          vote.appendChild(document.createElement('br'));
+          vote.appendChild(document.createTextNode('Quiet chat? I pick.'));
+          panel.appendChild(vote);
+        } else {
+          panel.appendChild(el('p', 'w-line', 'One game in the comb, so it’s this one.'));
+        }
+      } else {
+        var line = el('p', 'w-line', who === 'hive' ? 'The hive has spoken:' : 'My pick:');
+        line.appendChild(document.createElement('br'));
+        line.appendChild(el('b', null, games[picks[winner]]));
+        line.appendChild(document.createTextNode('.'));
+        panel.appendChild(line);
+      }
+    }
+    save();
+    notify();
+  }
+
+  // ---- Actions
+  function start() {
+    if (state !== 'idle' || games.length === 0) return;
+    audio();
+    state = 'running';
+    render();
+    runPick(function () {
+      if (games.length < 2) { finish(); return; }
+      render();
+      runPick(finish);
+    });
+  }
+  function finish() { state = 'result'; markPicks(); render(); }
+  function declare(n, by) {
+    if ((state !== 'result' && state !== 'winner') || n < 1 || n > picks.length) return;
+    winner = n - 1; who = by === 'me' ? 'me' : 'hive';
+    state = 'winner';
+    markPicks();
+    render();
+    fanfare();
+  }
+  function reset() {
+    clearTimers();
+    picks = []; winner = -1; who = 'hive'; state = 'idle';
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    layout();
+    markPicks();
+    render();
+  }
+  function setGames(list) {
+    var next = parseGames(Array.isArray(list) ? list.join('\n') : list);
+    if (next.join('\n') === games.join('\n')) return;
+    games = next;
+    reset();
+  }
+
+  // ---- Keep today's picks if the page reloads mid-stream, so a reload never re-runs the Waggle.
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function save() {
+    try {
+      if (state === 'result' || state === 'winner') localStorage.setItem(KEY, JSON.stringify({ day: today(), games: games, picks: picks, winner: winner, who: who }));
+    } catch (e) {}
+  }
+  function restore() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!s || s.day !== today() || (s.games || []).join('\n') !== games.join('\n')) return;
+      picks = s.picks || []; winner = s.winner; who = s.who;
+      state = winner >= 0 ? 'winner' : 'result';
+    } catch (e) {}
+  }
+
+  // ---- The prototype page (and anything else hosting this scene) can drive it.
+  function snapshot() { return { state: state, picks: picks.map(function (p) { return games[p]; }), winner: winner, who: who, games: games.slice() }; }
+  function notify() { try { if (window.parent !== window && window.parent.txWaggleChanged) window.parent.txWaggleChanged(snapshot()); } catch (e) {} }
+  window.txWaggle = {
+    start: start, reset: reset, declare: declare, setGames: setGames, snapshot: snapshot,
+    setSound: function (on) { sound = !!on; },
+    setCamSpot: function (on) { stage.classList.toggle('camspot', !!on); }
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); start(); }
+    else if (e.code === 'KeyR') reset();
+    else if (e.code === 'Digit1' || e.code === 'Numpad1') declare(1, e.shiftKey ? 'me' : 'hive');
+    else if (e.code === 'Digit2' || e.code === 'Numpad2') declare(2, e.shiftKey ? 'me' : 'hive');
+  });
+  stage.addEventListener('click', function () { start(); });
+
+  stage.classList.toggle('camspot', txParam('camspot', 'off') === 'on');
+  games = parseGames(window.txWaggleGames);
+  layout();
+  restore();
+  markPicks();
+  render();
+  window.addEventListener('load', function () { fitNames(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); markPicks(); });
+
+  // In OBS: starts 2.22 seconds after this scene goes live, unless it has already run today (?auto=off to start it yourself).
+  txOnActive(function (active) {
+    if (active && auto && state === 'idle') later(start, 2220);
+  });
+}
+</script>
+</body>
+</html>
