@@ -142,6 +142,19 @@ a:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
 
 /* Up next fallback, shown when every listed stream has passed */
 .upnext-empty { margin: 0; }
+
+/* Home's schedule card is half the page, so each Up next row stacks the reminder under the details. */
+.home-upnext { width: 100%; gap: var(--space-3); }
+.home-upnext__row {
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+  padding: 12px;
+}
+.home-upnext__row .tx-upnext__date { width: 64px; height: 72px; gap: 4px; }
+.home-upnext__row .tx-upnext__day { font-size: 24px; }
+.home-upnext__row .tx-upnext__title { font-size: 18px; }
+.home-upnext__row .tx-upnext__remind { grid-column: 2; min-height: 44px; }
 [hidden] { display: none !important; }
 
 /* Footer: two link columns now that the site is gaming-only */
